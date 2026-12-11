@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+    <title>Математический помощник офлайн</title>
+    <meta name="theme-color" content="#0f1117">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236c5ce7'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'%3E=%3C/text%3E%3C/svg%3E">
+    <style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0f1117;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#1a1d27;border-bottom:1px solid #2a2e3d}
+.st{background:rgba(255,165,2,.15);color:#ffa502;padding:7px 12px;border-radius:16px;font-weight:bold;font-size:14px;border:0}
+.pn{background:rgba(255,71,87,.2);color:#ff6472;border:0;padding:9px 12px;border-radius:12px;font-weight:bold}
+#streakTimer{padding:9px 16px;background:#141720;border-bottom:1px solid #2a2e3d;color:#8a92a6;font-size:13px;font-weight:bold;text-align:center;cursor:pointer;user-select:none}
+#streakTimer.ready{color:#2ecc71;animation:stpulse 1.6s infinite}
+@keyframes stpulse{50%{opacity:.5}}
+.box{flex:1;padding:14px;overflow-y:auto;padding-bottom:100px}
+.tab{display:none;flex-direction:column;gap:12px}.tab.on{display:flex}
+.scr{background:#1a1d27;border-radius:18px;padding:16px;text-align:right;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:10px}
+.h{color:#8b92a5;font-size:14px;min-height:18px}.c{font-size:36px;font-weight:bold;word-break:break-all}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.b{background:#252936;color:#fff;border:0;border-radius:14px;padding:16px 0;font-size:20px;font-weight:bold}
+.b:active,.ab:active{filter:brightness(1.25)}.op{color:#a29bfe;background:rgba(108,92,231,.2)}.eq{background:#6c5ce7}.cl{color:#ff6472}
+.cd{background:#1a1d27;border-radius:16px;padding:14px;margin-bottom:12px}
+input,textarea{width:100%;background:#252936;border:1px solid #34394a;color:#fff;padding:12px;border-radius:10px;margin:8px 0;font-size:16px}
+.ab{width:100%;background:#6c5ce7;color:#fff;border:0;padding:13px;border-radius:10px;font-weight:bold;margin-top:5px;font-size:16px}
+.secondary{background:#34394a}.rs{margin-top:10px;font-size:15px;color:#58dfa0;font-weight:bold;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.nav{display:flex;background:#1a1d27;border-top:1px solid #2a2e3d;padding:9px 0;position:sticky;bottom:0}
+.ni{flex:1;text-align:center;color:#8b92a5;font-size:11px;padding:7px 1px;cursor:pointer}.ni.on{color:#a29bfe;font-weight:bold}
+#safe{position:fixed;inset:0;background:#0f1117;z-index:99;padding:16px;display:none;flex-direction:column}#safe.on{display:flex}
+#notes{flex:1;min-height:180px;resize:none}
+.steps{background:#252936;padding:14px;border-radius:10px;margin-top:8px;white-space:pre;line-height:1.5;font-family:monospace;font-size:16px;overflow-x:auto;color:#fff}
+.small{font-size:12px;color:#8b92a5;margin-top:6px;line-height:1.5}
+h3{margin-bottom:5px}.chatlog{background:#252936;border-radius:12px;padding:12px;margin-top:10px;white-space:pre-wrap;line-height:1.55;min-height:70px;overflow-wrap:anywhere}
+.chatlog .user{color:#c7bbff}.chatlog .bot{color:#65e6a6}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.hbtn{display:block;width:100%;text-align:left;background:#252936;color:#cfd4e4;border:0;border-radius:10px;padding:10px 12px;margin-top:6px;font-size:14px;cursor:pointer}
+.hclear{background:none;border:0;color:#8b92a5;font-size:12px;margin-top:8px;cursor:pointer;padding:0}
+.err{color:#ff6472}
+#pinInput{letter-spacing:6px;text-align:center;font-size:20px}
+#nodResult sup{font-size:10px}
+select{width:100%;background:#252936;border:1px solid #34394a;color:#fff;padding:12px;border-radius:10px;margin:8px 0;font-size:16px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.modebtn{background:#252936;color:#cfd4e4;border:1px solid #34394a;border-radius:10px;padding:11px 6px;font-weight:bold;font-size:14px;cursor:pointer}
+.modebtn.on{background:#6c5ce7;color:#fff;border-color:#a29bfe}
+/* ===== Неон ИИ 4.0 — онлайн-режим ===== */
+.nai-chip{float:right;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:10px;border:1px solid #00f3ff;color:#7dfcff;background:rgba(0,243,255,.08)}
+.nai-chip.warn{border-color:#ffd166;color:#ffd166;background:rgba(255,209,102,.1)}
+.nai-chip.bad{border-color:#ff6472;color:#ff6472;background:rgba(255,100,114,.12);animation:stpulse 1s infinite}
+.nai-log{background:#141720;border:1px solid #2a2e3d;border-radius:10px;padding:10px;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.nai-u,.nai-b{max-width:88%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.nai-u{align-self:flex-end;background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;border-bottom-right-radius:4px}
+.nai-b{align-self:flex-start;background:#1a1d27;border:1px solid #34394a;border-bottom-left-radius:4px}
+.nai-b .codewrap{background:#0d0f16;border:1px solid #34394a;border-radius:8px;overflow:hidden;margin:6px 0 2px}
+.nai-b .codehead{display:flex;justify-content:space-between;align-items:center;background:#1a1d27;padding:4px 8px;font-size:11px;color:#8b92a5}
+.nai-b .copy-code-btn{background:none;border:1px solid #00f3ff;color:#00f3ff;border-radius:6px;font-size:11px;padding:2px 7px;cursor:pointer}
+.nai-b .codeblock{margin:0;padding:8px 10px;overflow-x:auto;font-family:Consolas,Menlo,monospace;font-size:12px;line-height:1.5;color:#cfd4e4;white-space:pre}
+.nai-b .inlinecode{background:#222633;border:1px solid #34394a;border-radius:5px;padding:0 4px;font-family:Consolas,Menlo,monospace;font-size:13px;color:#7ee7ff}
+.nai-limitrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.nai-limitbtn{background:rgba(0,243,255,.12);border:1px solid #00f3ff;color:#00f3ff;font-weight:bold;padding:6px 12px;border-radius:14px;font-size:12px;cursor:pointer}
+.nai-limitbtn:disabled{opacity:.5}
+.nai-limitstatus{font-size:12px;color:#8b92a5}
+.nai-limitok{font-size:12px;color:#2ecc71;font-weight:bold}
+      /* ===== v8: НАСТРОЙКИ ===== */
+.topbtns{display:flex;gap:8px}
+.setbtn{background:rgba(108,92,231,.2);color:#a29bfe;padding:7px 12px;border-radius:16px;font-weight:bold;font-size:14px;border:0;cursor:pointer}
+#setModal{position:fixed;inset:0;background:rgba(5,6,10,.9);z-index:150;display:none;align-items:center;justify-content:center;padding:14px}
+#setModal.open{display:flex}
+.set-box{background:#1a1d27;border:1px solid #6c5ce7;border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:88dvh;display:flex;flex-direction:column;box-shadow:0 0 30px rgba(108,92,231,.35)}
+.set-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.set-head h3{margin:0}
+.close-x{background:none;border:0;color:#8b92a5;font-size:20px;cursor:pointer;padding:4px 8px}
+.set-tabs{display:flex;gap:6px;margin-bottom:12px}
+.set-tab{flex:1;background:#252936;color:#8b92a5;border:1px solid #34394a;border-radius:10px;padding:9px 4px;font-size:12px;font-weight:bold;cursor:pointer}
+.set-tab.active{background:rgba(108,92,231,.2);color:#c7bbff;border-color:#6c5ce7}
+.set-pane{overflow-y:auto}
+.set-label{font-size:11px;font-weight:bold;letter-spacing:1px;color:#a29bfe;margin:6px 0 8px}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.theme-sw{background:#252936;border:2px solid #34394a;border-radius:12px;padding:8px 6px;font-size:11px;font-weight:bold;color:#cfd4e4;cursor:pointer;text-align:center}
+.theme-sw.active{border-color:#a29bfe}
+.sw-prev{height:26px;border-radius:8px;margin-bottom:6px}
+.swp-neon{background:linear-gradient(135deg,#6c5ce7,#a29bfe)}
+.swp-ocean{background:linear-gradient(135deg,#00c6ff,#0057ff)}
+.swp-matrix{background:linear-gradient(135deg,#00ff9d,#00b35c)}
+.swp-sunset{background:linear-gradient(135deg,#ffb347,#ff5e62)}
+.swp-gold{background:linear-gradient(135deg,#ffd60a,#ff9f0a)}
+.font-row{display:flex;gap:8px}
+.font-opt{flex:1;background:#252936;color:#8b92a5;border:1px solid #34394a;border-radius:10px;padding:10px 4px;font-size:13px;font-weight:bold;cursor:pointer}
+.font-opt.active{background:rgba(108,92,231,.2);color:#c7bbff;border-color:#6c5ce7}
+.region-select{width:100%;background:#252936;border:1px solid #34394a;color:#fff;padding:12px;border-radius:10px;font-size:16px;margin:6px 0 10px}
+.region-info{background:#252936;border-radius:12px;padding:10px 12px;font-size:13px;color:#cfd4e4;line-height:1.6;margin-bottom:8px}
+.agr-row{display:flex;gap:8px;margin:8px 0 10px}
+.agr-input{flex:1;min-width:0;margin:0}
+.agr-add{background:#6c5ce7;color:#fff;border:0;border-radius:10px;padding:0 16px;font-weight:bold;font-size:16px;cursor:pointer;flex-shrink:0}
+.agr-list{display:flex;flex-direction:column;gap:8px}
+.agr-item{background:#252936;border:1px solid #34394a;border-radius:10px;padding:8px 10px;font-size:13px;color:#cfd4e4;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.agr-item span:first-child{word-break:break-word}
+.del-btn{color:#ff6472;cursor:pointer;font-weight:bold;padding:0 2px}
+
+/* ===== v8: РАЗМЕР ТЕКСТА ===== */
+body[data-font="big"] .cd{font-size:16px}
+body[data-font="big"] .cd .small{font-size:14px}
+body[data-font="big"] .rs,body[data-font="big"] .chatlog{font-size:17px}
+body[data-font="big"] .nai-u,body[data-font="big"] .nai-b{font-size:16px}
+body[data-font="big"] input,body[data-font="big"] textarea,body[data-font="big"] select{font-size:18px}
+body[data-font="max"] .cd{font-size:17px}
+body[data-font="max"] .cd .small{font-size:15px}
+body[data-font="max"] .rs,body[data-font="max"] .chatlog{font-size:19px}
+body[data-font="max"] .nai-u,body[data-font="max"] .nai-b{font-size:18px}
+body[data-font="max"] input,body[data-font="max"] textarea,body[data-font="max"] select{font-size:20px}
+
+/* ===== v8: ТЕМЫ (неон — родная, без переопределений) ===== */
+body[data-theme="ocean"] .ab,body[data-theme="ocean"] .eq,body[data-theme="ocean"] .agr-add{background:linear-gradient(135deg,#00c6ff,#0057ff)}
+body[data-theme="ocean"] .modebtn.on{background:#0a4fd6;border-color:#35c1ff;color:#fff}
+body[data-theme="ocean"] .ni.on{color:#35c1ff}
+body[data-theme="ocean"] .b.op{color:#35c1ff;background:rgba(0,198,255,.15)}
+body[data-theme="ocean"] .nai-u{background:linear-gradient(135deg,#0057ff,#35c1ff)}
+body[data-theme="ocean"] .nai-chip{border-color:#35c1ff;color:#8fdcff;background:rgba(0,198,255,.08)}
+body[data-theme="ocean"] .nai-limitbtn,body[data-theme="ocean"] .nai-b .copy-code-btn{border-color:#35c1ff;color:#35c1ff}
+body[data-theme="ocean"] .nai-b .inlinecode{color:#8fdcff}
+body[data-theme="ocean"] .setbtn{color:#35c1ff;background:rgba(0,198,255,.15)}
+body[data-theme="ocean"] .set-tab.active,body[data-theme="ocean"] .font-opt.active{color:#35c1ff;border-color:#35c1ff;background:rgba(0,198,255,.15)}
+body[data-theme="ocean"] .theme-sw.active,body[data-theme="ocean"] .set-box{border-color:#35c1ff}
+
+body[data-theme="matrix"] .ab,body[data-theme="matrix"] .eq,body[data-theme="matrix"] .agr-add{background:linear-gradient(135deg,#00ff9d,#00b35c)}
+body[data-theme="matrix"] .modebtn.on{background:#00925f;border-color:#00ff9d;color:#fff}
+body[data-theme="matrix"] .ni.on{color:#00ff9d}
+body[data-theme="matrix"] .b.op{color:#00ff9d;background:rgba(0,255,157,.12)}
+body[data-theme="matrix"] .nai-u{background:linear-gradient(135deg,#00925f,#00ff9d)}
+body[data-theme="matrix"] .nai-chip{border-color:#00ff9d;color:#7bffc4;background:rgba(0,255,157,.08)}
+body[data-theme="matrix"] .nai-limitbtn,body[data-theme="matrix"] .nai-b .copy-code-btn{border-color:#00ff9d;color:#00ff9d}
+body[data-theme="matrix"] .nai-b .inlinecode{color:#7bffc4}
+body[data-theme="matrix"] .setbtn{color:#00ff9d;background:rgba(0,255,157,.12)}
+body[data-theme="matrix"] .set-tab.active,body[data-theme="matrix"] .font-opt.active{color:#00ff9d;border-color:#00ff9d;background:rgba(0,255,157,.12)}
+body[data-theme="matrix"] .theme-sw.active,body[data-theme="matrix"] .set-box{border-color:#00ff9d}
+
+body[data-theme="sunset"] .ab,body[data-theme="sunset"] .eq,body[data-theme="sunset"] .agr-add{background:linear-gradient(135deg,#ffb347,#ff5e62)}
+body[data-theme="sunset"] .modebtn.on{background:#e85560;border-color:#ffa26b;color:#fff}
+body[data-theme="sunset"] .ni.on{color:#ffa26b}
+body[data-theme="sunset"] .b.op{color:#ffa26b;background:rgba(255,162,107,.15)}
+body[data-theme="sunset"] .nai-u{background:linear-gradient(135deg,#ff5e62,#ffa26b)}
+body[data-theme="sunset"] .nai-chip{border-color:#ffa26b;color:#ffc46b;background:rgba(255,162,107,.1)}
+body[data-theme="sunset"] .nai-limitbtn,body[data-theme="sunset"] .nai-b .copy-code-btn{border-color:#ffa26b;color:#ffa26b}
+body[data-theme="sunset"] .nai-b .inlinecode{color:#ffc46b}
+body[data-theme="sunset"] .setbtn{color:#ffa26b;background:rgba(255,162,107,.15)}
+body[data-theme="sunset"] .set-tab.active,body[data-theme="sunset"] .font-opt.active{color:#ffa26b;border-color:#ffa26b;background:rgba(255,162,107,.15)}
+body[data-theme="sunset"] .theme-sw.active,body[data-theme="sunset"] .set-box{border-color:#ffa26b}
+
+body[data-theme="gold"] .ab,body[data-theme="gold"] .eq,body[data-theme="gold"] .agr-add{background:linear-gradient(135deg,#ffd60a,#ff9f0a)}
+body[data-theme="gold"] .modebtn.on{background:#b8860b;border-color:#ffd60a;color:#fff}
+body[data-theme="gold"] .ni.on{color:#ffd60a}
+body[data-theme="gold"] .b.op{color:#ffd60a;background:rgba(255,214,10,.14)}
+body[data-theme="gold"] .nai-u{background:linear-gradient(135deg,#ff9f0a,#ffd60a)}
+body[data-theme="gold"] .nai-chip{border-color:#ffd60a;color:#ffe98a;background:rgba(255,214,10,.1)}
+body[data-theme="gold"] .nai-limitbtn,body[data-theme="gold"] .nai-b .copy-code-btn{border-color:#ffd60a;color:#ffd60a}
+body[data-theme="gold"] .nai-b .inlinecode{color:#ffe98a}
+body[data-theme="gold"] .setbtn{color:#ffd60a;background:rgba(255,214,10,.14)}
+body[data-theme="gold"] .set-tab.active,body[data-theme="gold"] .font-opt.active{color:#ffd60a;border-color:#ffd60a;background:rgba(255,214,10,.14)}
+body[data-theme="gold"] .theme-sw.active,body[data-theme="gold"] .set-box{border-color:#ffd60a}
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <button class="st" id="streak">🔥 Стрик: <span id="streakNum">1</span> дн.</button>
+      <div class="topbtns"><button class="pn" id="reset">⚡ Сброс</button><button class="setbtn" id="openSet" onclick="openSettings()" title="Настройки">⚙️</button></div>
+    </div>
+    <div id="streakTimer">🔥 Стрик готов! Нажми и реши пример, чтобы забрать</div>
+    <main class="box">
+      <section id="t1" class="tab on">
+        <div class="scr">
+          <div class="h" id="history">Калькулятор</div>
+          <div class="c" id="display">0</div>
+        </div>
+        <div class="gr">
+          <button class="b cl" data-action="clear">C</button>
+          <button class="b op" data-value="(">(</button>
+          <button class="b op" data-value=")">)</button>
+          <button class="b op" data-value="/">÷</button>
+          <button class="b" data-value="7">7</button>
+          <button class="b" data-value="8">8</button>
+          <button class="b" data-value="9">9</button>
+          <button class="b op" data-value="*">×</button>
+          <button class="b" data-value="4">4</button>
+          <button class="b" data-value="5">5</button>
+          <button class="b" data-value="6">6</button>
+          <button class="b op" data-value="-">−</button>
+          <button class="b" data-value="1">1</button>
+          <button class="b" data-value="2">2</button>
+          <button class="b" data-value="3">3</button>
+          <button class="b op" data-value="+">+</button>
+          <button class="b" data-value="0">0</button>
+          <button class="b" data-value=".">.</button>
+          <button class="b" data-action="back">⌫</button>
+          <button class="b eq" data-action="equal">=</button>
+          <button class="b op" data-value="√">√</button>
+          <button class="b op" data-value="^">^</button>
+          <button class="b op" data-value="%">%</button>
+          <button class="b op" data-action="ans">ANS</button>
+        </div>
+        <div class="cd" id="histCard" hidden>
+          <h3>🕘 История</h3>
+          <div id="histList"></div>
+          <button class="hclear" id="histClear">Очистить историю</button>
+        </div>
+      </section>
+      <section id="t2" class="tab">
+        <div class="cd">
+          <h3>🎓 Оценки до «5»</h3>
+          <input id="grades" placeholder="Например: 4 3 4 5">
+          <button class="ab" id="gradeBtn">Посчитать</button>
+          <div class="rs" id="gradeResult">
+          </div>
+        </div>
+        <div class="cd">
+          <h3>🎮 Шанс лута</h3>
+          <input id="chance" type="number" placeholder="Шанс в процентах">
+          <input id="attempts" type="number" placeholder="Количество попыток">
+          <button class="ab" id="lootBtn">Посчитать шанс</button>
+          <div class="rs" id="lootResult">
+          </div>
+        </div>
+      </section>
+      <section id="t3" class="tab">
+        <div class="cd">
+          <h3>⚡ Неон ИИ 4.0 — онлайн <span class="nai-chip" id="naiChip">—</span></h3>
+          <div class="small">Настоящий ИИ: помнит диалог, оформляет код с копированием. Счётчик приложения — до 100 отправок в сутки (сброс в 03:00 по Москве). Сервер может применять отдельные ограничения; они не уменьшают этот счётчик. Настройки — ⚙️ в шапке.</div>
+          <div id="naiLog" class="nai-log"></div>
+          <input id="naiQuestion" placeholder="Спроси Неон, например: объясни теорему Пифагора">
+          <button class="ab" id="naiSendBtn">Спросить Неон</button>
+          <button class="ab secondary" id="naiClearBtn">Очистить диалог с Неоном</button>
+        </div>
+        <div class="cd">
+          <h3>🤖 Офлайн ИИ-помощник 5.0</h3>
+          <div class="small">Работает без интернета. Версия 5.0 лучше распознаёт разные формулировки одного вопроса. Выбери режим ответа — чем он выше, тем подробнее объяснение:</div>
+          <div class="modes">
+            <button class="modebtn" data-mode="fast">⚡ 2.0 Быстрый</button>
+            <button class="modebtn" data-mode="plus">➕ 2.5 Плюс</button>
+            <button class="modebtn" data-mode="pro">🧠 3.0 Про</button>
+            <button class="modebtn" data-mode="ultra">🚀 4.0 Ультра</button>
+          </div>
+          <div class="small" id="modeInfo"></div>
+          <div id="chatLog" class="chatlog">🤖 Привет! Я офлайн-помощник 5.0: лучше понимаю разные формулировки вопросов. У меня 4 режима ответа — от короткого до подробного. Выбери режим сверху и спрашивай!</div>
+          <input id="question" placeholder="Например: что такое дробь?">
+          <button class="ab" id="askBtn">Отправить вопрос</button>
+          <button class="ab secondary" id="clearChat">Очистить диалог</button>
+        </div>
+        <div class="cd">
+          <h3>🧠 Научи помощника</h3>
+          <div class="small">Добавь свой вопрос и ответ. Они сохранятся на этом устройстве.</div>
+          <input id="teachQuestion" placeholder="Вопрос, например: что такое периметр?">
+          <textarea id="teachAnswer" rows="3" placeholder="Ответ простыми словами">
+          </textarea>
+          <button class="ab" id="saveKnowledge">Сохранить знания</button>
+          <button class="ab secondary" id="clearKnowledge">Удалить мои добавленные знания</button>
+          <div class="small" id="knowledgeStatus">
+          </div>
+        </div>
+        <div class="cd">
+          <h3>📊 Характеристики версий</h3>
+          <div class="small">
+            ⚡ <b>2.0 Быстрый</b> — отвечает мгновенно и коротко. Базовые темы (20): арифметика, дроби, проценты, уравнения, НОД/НОК, столбик.<br>
+            ➕ <b>2.5 Плюс</b> — думает ~0,5 сек. Всё из 2.0 + пример к каждому ответу + 5 тем: степень, углы, радиус и диаметр, чётные числа, как решать задачи. Итого 25.<br>
+            🧠 <b>3.0 Про</b> — думает ~1 сек. Всё из 2.5 + полезные советы + 5 тем: площадь, объём, округление, среднее арифметическое, умножение на 10 и 100. Итого 31.<br>
+            🚀 <b>4.0 Ультра</b> — думает ~1,5 сек. Всё из 3.0 + 5 сложных тем: теорема Пифагора, число π, модуль, пропорции, скорость + подсказки «что спросить ещё». Итого 36 — вся база.
+          </div>
+          <div class="small">Раньше в базе было 19 тем — теперь 36, почти в 2 раза больше! Режим сохраняется даже после закрытия приложения.</div>
+        </div>
+      </section>
+      <section id="t4" class="tab">
+        <div class="cd">
+          <h3>✖️ Умножение в столбик</h3>
+          <input id="mulA" inputmode="numeric" placeholder="Первое целое число">
+          <input id="mulB" inputmode="numeric" placeholder="Второе целое число">
+          <button class="ab" id="mulBtn">Решить умножение</button>
+          <div class="rs" id="mulResult">
+          </div>
+          <pre class="steps" id="mulSteps" hidden>
+          </pre>
+        </div>
+        <div class="cd">
+          <h3>➗ Деление в столбик</h3>
+          <input id="divA" inputmode="numeric" placeholder="Делимое">
+          <input id="divB" inputmode="numeric" placeholder="Делитель">
+          <button class="ab" id="divBtn">Решить деление</button>
+          <div class="rs" id="divResult">
+          </div>
+          <pre class="steps" id="divSteps" hidden>
+          </pre>
+        </div>
+        <div class="cd">
+          <h3>🟰 Уравнения</h3>
+          <div class="small">Линейные уравнения с x. Например: 2x + 3 = 7 или x/2 + 1 = 4 не поддерживается, только ax + b = c.</div>
+          <input id="eqInput" placeholder="Например: 2x + 3 = 7">
+          <button class="ab" id="eqBtn">Решить уравнение</button>
+          <div class="rs" id="eqResult">
+          </div>
+          <pre class="steps" id="eqSteps" hidden>
+          </pre>
+        </div>
+        <div class="cd">
+          <h3>½ Дроби</h3>
+          <div class="small">Сложение, вычитание, умножение и деление двух дробей. Например: 1/2 + 3/4</div>
+          <input id="fracInput" placeholder="Например: 1/2 + 3/4">
+          <button class="ab" id="fracBtn">Посчитать дроби</button>
+          <div class="rs" id="fracResult">
+          </div>
+          <pre class="steps" id="fracSteps" hidden>
+          </pre>
+        </div>
+        <div class="cd">
+          <h3>🔗 НОД, НОК и множители</h3>
+          <div class="row">
+            <input id="nodA" inputmode="numeric" placeholder="Число 1">
+            <input id="nodB" inputmode="numeric" placeholder="Число 2">
+          </div>
+          <button class="ab" id="nodBtn">Посчитать</button>
+          <div class="rs" id="nodResult">
+          </div>
+        </div>
+      </section>
+      <section id="t5" class="tab">
+        <div class="cd">
+          <h3>📖 Текстовые задачи</h3>
+          <div class="small">Напиши задачу своими словами — решу по действиям с пояснениями. Умею: «в 3 коробках 12… сколько в 5», «разложили поровну», «по 7 рублей… сколько всего», «на/в N больше-меньше», «скорость», и задачи с задуманным числом (через уравнение).</div>
+          <textarea id="taskInput" rows="3" placeholder="Например: В 3 коробках 12 карандашей. Сколько карандашей в 5 таких же коробках?">
+          </textarea>
+          <button class="ab" id="taskBtn">Решить задачу</button>
+          <div class="rs" id="taskResult">
+          </div>
+          <pre class="steps" id="taskSteps" hidden>
+          </pre>
+        </div>
+        <div class="cd">
+          <h3>📏 Конвертер величин</h3>
+          <div class="small">Длина: км, м, дм, см, мм. Масса: т, ц, кг, г. Время: ч, мин, с.</div>
+          <input id="convVal" inputmode="decimal" placeholder="Число, например 3 или 2.5">
+          <div class="row">
+            <select id="convFrom"></select>
+            <select id="convTo"></select>
+          </div>
+          <button class="ab" id="convBtn">Перевести</button>
+          <div class="rs" id="convResult">
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="safe">
+      <div class="row" style="align-items:center">
+        <h3>🕵️ Сейф</h3>
+        <button class="pn" id="closeSafe">Закрыть ✕</button>
+      </div>
+      <div id="pinBox">
+        <div class="small" id="pinHint">Придумай PIN-код (4–6 цифр). Он сохранится только на этом устройстве.</div>
+        <input id="pinInput" inputmode="numeric" maxlength="6" placeholder="PIN">
+        <div id="pinConfirmWrap" hidden>
+          <input id="pinInput2" inputmode="numeric" maxlength="6" placeholder="Повтори PIN">
+        </div>
+        <button class="ab" id="pinOk">Создать PIN</button>
+        <button class="ab secondary" id="pinForgot">Забыл PIN?</button>
+        <div class="small err" id="pinErr">
+        </div>
+      </div>
+      <div id="safeContent" hidden>
+        <textarea id="notes" placeholder="Твои заметки...">
+        </textarea>
+        <div class="small">Заметки хранятся локально в браузере этого приложения.</div>
+        <button class="ab secondary" id="lockSafe">🔒 Заблокировать</button>
+      </div>
+    </div>
+    <div id="setModal">
+      <div class="set-box">
+        <div class="set-head"><h3>⚙️ Настройки</h3><button class="close-x" onclick="closeSettings()">✕</button></div>
+        <div class="set-tabs">
+          <button class="set-tab active" id="stab-ui" onclick="setTab('ui')">🎨 Вид</button>
+          <button class="set-tab" id="stab-region" onclick="setTab('region')">🗺 Регион</button>
+          <button class="set-tab" id="stab-agree" onclick="setTab('agree')">📜 Соглашения</button>
+        </div>
+        <div id="spane-ui" class="set-pane">
+          <div class="set-label">ТЕМА ИНТЕРФЕЙСА</div>
+          <div class="theme-grid">
+            <button class="theme-sw" data-th="neon" onclick="pickTheme('neon')"><div class="sw-prev swp-neon"></div>Неон</button>
+            <button class="theme-sw" data-th="ocean" onclick="pickTheme('ocean')"><div class="sw-prev swp-ocean"></div>Океан</button>
+            <button class="theme-sw" data-th="matrix" onclick="pickTheme('matrix')"><div class="sw-prev swp-matrix"></div>Матрица</button>
+            <button class="theme-sw" data-th="sunset" onclick="pickTheme('sunset')"><div class="sw-prev swp-sunset"></div>Закат</button>
+            <button class="theme-sw" data-th="gold" onclick="pickTheme('gold')"><div class="sw-prev swp-gold"></div>Золото</button>
+          </div>
+          <div class="set-label">РАЗМЕР ТЕКСТА</div>
+          <div class="font-row">
+            <button class="font-opt" data-f="normal" onclick="pickFont('normal')">Обычный</button>
+            <button class="font-opt" data-f="big" onclick="pickFont('big')">Крупный</button>
+            <button class="font-opt" data-f="max" onclick="pickFont('max')">Макс</button>
+          </div>
+          <div class="small" style="margin-top:10px">Тема и размер текста сразу применяются ко всему приложению и сохраняются автоматически.</div>
+        </div>
+        <div id="spane-region" class="set-pane" style="display:none;">
+          <div class="set-label">РЕГИОН ДЛЯ СЧЁТЧИКА ИИ</div>
+          <select id="setRegion" class="region-select" onchange="pickRegion(this.value)"></select>
+          <div id="regionInfo" class="region-info"></div>
+          <div class="small">Выбери любой регион России — счётчик ИИ (ответы за день) будет обновляться ровно в 00:00 по времени выбранного региона, даже если на телефоне стоит другой часовой пояс. «Авто» — как на телефоне. Сам бесплатный сервер обновляет лимит в 03:00 по Москве.</div>
+        </div>
+        <div id="spane-agree" class="set-pane" style="display:none;">
+          <div class="set-label">ПОЛЬЗОВАТЕЛЬСКИЕ СОГЛАШЕНИЯ</div>
+          <div class="agr-row">
+            <input id="agrInput" class="agr-input" placeholder="Впиши что хочешь — ИИ запомнит навсегда" autocomplete="off">
+            <button class="agr-add" onclick="addAgreementFromInput()">➕</button>
+          </div>
+          <div id="agrList" class="agr-list"></div>
+          <div class="small" style="margin-top:10px">ИИ помнит соглашения всегда и учитывает их в каждом ответе — и онлайн, и офлайн. В чате тоже можно писать «запомни: …», а проверить память — вопросом «что ты помнишь?».</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="ni on" data-tab="t1">🧮 Счёт</div>
+      <div class="ni" data-tab="t2">🎮 Игры/Учёба</div>
+      <div class="ni" data-tab="t3">🤖 ИИ-Чат</div>
+      <div class="ni" data-tab="t4">✖️ Столбик</div>
+      <div class="ni" data-tab="t5">📐 Задачи</div>
+    </nav>
+    <script>
+"use strict";
+const $ = id => document.getElementById(id);
+/* Безопасное хранилище: во встроенном просмотре чата localStorage запрещён,
+   поэтому все обращения обёрнуты в защиту — приложение не падает.
+   В обычном браузере данные сохраняются как раньше. */
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+/* ===== Вкладки ===== */
+let expression = "";
+let lastAns = "";
+
+function show(id){
+  ["t1","t2","t3","t4","t5"].forEach(tab => $(tab).classList.toggle("on",tab===id));
+  document.querySelectorAll(".ni").forEach(n => n.classList.toggle("on",n.dataset.tab===id));
+}
+document.querySelectorAll(".ni").forEach(n => n.addEventListener("click",()=>show(n.dataset.tab)));
+
+/* ===== Безопасный вычислитель (вместо Function/eval) =====
+   Понимает: + - * / ^ % ( ) √ и десятичные дроби.
+   Проценты как на телефоне: 200-10% = 180, 200×10% = 20 */
+function smartCalculate(src){
+  const s = String(src).replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/\s+/g,"");
+  if(!s) throw Error("Введите пример");
+  if(!/^[0-9.+\-*/^%()√]+$/.test(s)) throw Error("Некорректный пример");
+  let i = 0;
+  function peek(){ return s[i]; }
+  function num(){
+    const st = i;
+    while(i < s.length && /[0-9.]/.test(s[i])) i++;
+    const chunk = s.slice(st,i);
+    const v = Number(chunk);
+    if(!Number.isFinite(v) || chunk === "." ) throw Error("Некорректное число");
+    return v;
+  }
+  function parsePostfix(){
+    const p = parsePrimary();
+    let cnt = 0;
+    while(peek() === "%"){ i++; cnt++; }
+    if(cnt > 1) throw Error("Некорректный пример");
+    if(cnt === 1) return {v:p/100, pct:true, raw:p};
+    return {v:p, pct:false, raw:p};
+  }
+  function parsePrimary(){
+    const c = peek();
+    if(c === "("){
+      i++;
+      const v = parseExpr();
+      if(peek() !== ")") throw Error("Не хватает закрывающей скобки");
+      i++;
+      return v;
+    }
+    if(c === "√"){
+      i++;
+      const x = parseUnary();
+      if(x.v < 0) throw Error("Корень из отрицательного числа нельзя");
+      return Math.sqrt(x.v);
+    }
+    if(/[0-9.]/.test(c)){ const n = num(); return n; }
+    throw Error("Некорректный пример");
+  }
+  function parseUnary(){
+    if(peek() === "-"){ i++; const x = parseUnary(); return {v:-x.v, pct:x.pct, raw:-x.raw}; }
+    if(peek() === "+"){ i++; return parseUnary(); }
+    return parsePow();
+  }
+  function parsePow(){
+    const base = parsePostfix();
+    if(peek() === "^"){
+      i++;
+      const exp = parseUnary();
+      const r = Math.pow(base.v, exp.v);
+      if(!Number.isFinite(r)) throw Error("Слишком большое число");
+      return {v:r, pct:false, raw:r};
+    }
+    return base;
+  }
+  function parseTerm(){
+    let left = parseUnary();
+    while(peek() === "*" || peek() === "/"){
+      const op = s[i++];
+      const right = parseUnary();
+      if(op === "*") left = {v:left.v*right.v, pct:false, raw:left.v*right.v};
+      else {
+        if(right.v === 0) throw Error("Нельзя делить на ноль");
+        left = {v:left.v/right.v, pct:false, raw:left.v/right.v};
+      }
+    }
+    return left;
+  }
+  function parseExpr(){
+    let left = parseTerm();
+    while(peek() === "+" || peek() === "-"){
+      const op = s[i++];
+      const right = parseTerm();
+      if(op === "+") left = {v: right.pct ? left.v + left.v*right.raw/100 : left.v + right.v, pct:false, raw:0};
+      else left = {v: right.pct ? left.v - left.v*right.raw/100 : left.v - right.v, pct:false, raw:0};
+    }
+    return left.v;
+  }
+  const res = parseExpr();
+  if(i < s.length) throw Error("Некорректный пример");
+  if(Number.isNaN(res)) throw Error("Ошибка вычисления");
+  if(!Number.isFinite(res)) throw Error("Слишком большой результат");
+  return res;
+}
+function fmt(n){ return String(Number(Number(n).toFixed(8))); }
+
+/* ===== Калькулятор ===== */
+function addValue(v){
+  if(expression === "0" && v !== ".") expression = "";
+  expression += v;
+  $("display").textContent = expression || "0";
+}
+document.querySelectorAll("[data-value]").forEach(b=>b.addEventListener("click",()=>addValue(b.dataset.value)));
+document.querySelectorAll(".b").forEach(b=>b.addEventListener("click",()=>{ if(navigator.vibrate) navigator.vibrate(8); }));
+document.querySelector('[data-action="clear"]').addEventListener("click",()=>{expression="";$("display").textContent="0";$("history").textContent="Калькулятор";});
+document.querySelector('[data-action="back"]').addEventListener("click",()=>{expression=expression.slice(0,-1);$("display").textContent=expression||"0";});
+document.querySelector('[data-action="ans"]').addEventListener("click",()=>{ if(lastAns!=="") addValue(lastAns); });
+document.querySelector('[data-action="equal"]').addEventListener("click",()=>{
+  if(expression === "1234"){ openSafe(); expression=""; $("display").textContent="0"; return; }
+  if(expression === "") return;
+  try{
+    const r = smartCalculate(expression);
+    const shown = fmt(r);
+    $("history").textContent = expression + " =";
+    pushHist(expression, shown);
+    lastAns = shown;
+    expression = shown;
+    $("display").textContent = shown;
+  }catch(e){ $("history").textContent = e.message; $("display").textContent = "Ошибка"; expression = ""; }
+});
+$("reset").addEventListener("click",()=>{expression="";$("display").textContent="0";$("history").textContent="Калькулятор";show("t1");});
+
+/* ===== Стрик: забираешь, решив пример; один забор в календарный день =====
+   Таймер идёт даже при выключенном приложении: в память телефона
+   сохраняется время последнего забора, и новый день считается от него.
+
+   ВАЖНО: имена ключей памяти НЕЛЬЗЯ менять в будущих версиях,
+   иначе стрик и прогресс слетят:
+   mathStreak       — сколько дней стрика
+   mathStreakLast   — время последнего забора (миллисекунды)
+   mathStreakDate   — старый ключ первых версий (нужен для переноса)
+   mathStreakBackup — резервная копия {s,t}: если главный ключ
+                      вдруг потерялся, стрик восстанавливается из неё */
+let streak = Number(store.get("mathStreak") || 0) || 0;
+let lastClaim = Number(store.get("mathStreakLast") || 0);
+/* v9: стрик по календарным дням — новый забор доступен сразу после 00:00
+   по времени телефона, а не через жёсткие 24 часа после последнего забора.
+   Пропустил сутки (последний забор был позавчера или раньше) — стрик сгорел.
+   День забора вычисляем из времени последнего забора, ключи памяти прежние. */
+function streakDayKey(ts){
+  const d=new Date(ts||Date.now()),p=n=>(n<10?"0":"")+n;
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function streakDayGap(k1,k2){
+  return Math.round((Date.parse(k2+"T00:00:00Z")-Date.parse(k1+"T00:00:00Z"))/86400000);
+}
+function streakMsToMidnight(){
+  const n=new Date();
+  return Math.max(0,new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,0).getTime()-n.getTime());
+}
+if(!lastClaim){
+  const oldD = store.get("mathStreakDate");
+  if(oldD){ const t = new Date(oldD+"T12:00:00").getTime(); if(!Number.isNaN(t)) lastClaim = t; }
+}
+/* Страховка: главный ключ пропал (сбился/очистился), а резервная копия есть */
+try{
+  const bak = JSON.parse(store.get("mathStreakBackup") || "null");
+  if(bak && !store.get("mathStreak") && Number(bak.s) > 0){
+    streak = Number(bak.s) || 1;
+    if(Number(bak.t) > 0) lastClaim = Number(bak.t);
+    store.set("mathStreak", String(streak));
+    if(lastClaim > 0) store.set("mathStreakLast", String(lastClaim));
+  }
+}catch(e){}
+$("streakNum").textContent = streak;
+function fmtLeft(ms){
+  const s = Math.max(0, Math.ceil(ms/1000)), p = n => (n<10?"0":"")+n;
+  return p(Math.floor(s/3600))+":"+p(Math.floor((s%3600)/60))+":"+p(s%60);
+}
+function fmtHours(ms){
+  const m = Math.max(1, Math.floor(ms/60000));
+  if(m < 60) return m+" мин";
+  return Math.floor(m/60)+" ч"+(m%60 ? " "+(m%60)+" мин" : "");
+}
+function renderTimer(){
+  const el = $("streakTimer"); if(!el) return;
+  const sameDay = lastClaim > 0 && streakDayKey(lastClaim) === streakDayKey(Date.now());
+  if(!sameDay){ el.textContent = "🔥 Стрик готов! Нажми и реши пример, чтобы забрать"; el.classList.add("ready"); }
+  else{ el.textContent = "⏳ Следующий стрик будет готов в 00:00 — через "+fmtLeft(streakMsToMidnight()); el.classList.remove("ready"); }
+}
+function streakChallenge(){
+  const a = Math.floor(Math.random()*9)+11, b = Math.floor(Math.random()*7)+3;
+  const ans = prompt("Сколько будет "+a+" × "+b+" = ?");
+  if(ans === null) return;
+  if(Number(ans) !== a*b){ alert("Не сходится. Попробуй ещё раз!"); return; }
+  const now = Date.now();
+  if(lastClaim > 0 && streakDayKey(lastClaim) === streakDayKey(now)){
+    renderTimer();
+    alert("Верно! Но стрик на сегодня уже забран. Следующий будет готов в 00:00 — через "+fmtLeft(streakMsToMidnight())+" ⏳");
+    return;
+  }
+  const broke = lastClaim > 0 && streakDayGap(streakDayKey(lastClaim), streakDayKey(now)) >= 2;
+  /* Первый успешный забор теперь меняет 0 на 1, поэтому игрок видит,
+     что стрик действительно засчитался. При пропуске дня начинаем заново. */
+  streak = broke ? 1 : streak + 1;
+  lastClaim = now;
+  store.set("mathStreak", String(streak));
+  store.set("mathStreakLast", String(lastClaim));
+  store.set("mathStreakBackup", JSON.stringify({s: streak, t: lastClaim}));
+  const saved = Number(store.get("mathStreak") || 0) === streak && Number(store.get("mathStreakLast") || 0) === lastClaim;
+  $("streakNum").textContent = streak;
+  renderTimer();
+  alert((broke
+    ? "🔥 Верно! Между стриками был пропущен день — начинаем заново: 1 день!"
+    : "🔥 Верно! Стрик засчитан: "+streak+" дн.! Следующий забирай завтра после 00:00.") +
+    (saved ? "" : "\n\n⚠️ Браузер не разрешил сохранить прогресс. Открой приложение в обычном Chrome, не во встроенном просмотрщике."));
+}
+$("streak").addEventListener("click",streakChallenge);
+$("streakTimer").addEventListener("click",streakChallenge);
+setInterval(renderTimer,1000);
+renderTimer();
+
+/* ===== История вычислений ===== */
+let hist = [];
+try{ hist = JSON.parse(store.get("mathHistory") || "[]"); }catch(e){ hist = []; }
+if(!Array.isArray(hist)) hist = [];
+function renderHist(){
+  const card = $("histCard"), list = $("histList");
+  list.innerHTML = "";
+  if(hist.length === 0){ card.hidden = true; return; }
+  card.hidden = false;
+  hist.forEach(h=>{
+    const btn = document.createElement("button");
+    btn.className = "hbtn";
+    btn.textContent = h.e + " = " + h.r;
+    btn.addEventListener("click",()=>{ expression = h.r; $("display").textContent = expression; });
+    list.appendChild(btn);
+  });
+}
+function pushHist(e,r){
+  hist.unshift({e:e, r:r});
+  hist = hist.slice(0,20);
+  store.set("mathHistory", JSON.stringify(hist));
+  renderHist();
+}
+$("histClear").addEventListener("click",()=>{ hist = []; store.del("mathHistory"); renderHist(); });
+renderHist();
+
+/* ===== Оценки и шанс лута ===== */
+$("gradeBtn").addEventListener("click",()=>{
+  const raw=$("grades").value.trim(), out=$("gradeResult");
+  if(!raw){out.textContent="Введи оценки.";return;}
+  const vals=raw.split(/[\s,;]+/).map(Number);
+  if(vals.some(v=>!Number.isInteger(v)||v<2||v>5)){out.textContent="Вводи целые оценки от 2 до 5.";return;}
+  const sum=vals.reduce((a,b)=>a+b,0);let needed=0;
+  while((sum+needed*5)/(vals.length+needed)<4.5 && needed<10000)needed++;
+  out.textContent="Средний балл: "+(sum/vals.length).toFixed(2)+". Пятёрок до среднего 4,5: "+needed;
+});
+$("lootBtn").addEventListener("click",()=>{
+  const p=Number($("chance").value),n=Number($("attempts").value);
+  if($("chance").value===""||$("attempts").value===""||p<=0||p>100||!Number.isInteger(n)||n<=0){$("lootResult").textContent="Проверь шанс (больше 0 и до 100) и количество попыток.";return;}
+  $("lootResult").textContent="Шанс хотя бы одного дропа: "+((1-Math.pow(1-p/100,n))*100).toFixed(2)+"%";
+});
+
+/* ===== Офлайн ИИ 5.0: распознавание формулировок + режимы ответа 2.0–4.0 ===== */
+const AI_MODES={
+  fast:{name:"2.0 Быстрый",rank:0,delay:0,info:"Отвечает мгновенно и коротко. Базовые темы математики, примеры и проценты."},
+  plus:{name:"2.5 Плюс",rank:1,delay:450,info:"Думает чуть дольше, зато добавляет к ответу пример. Знает больше тем, чем 2.0."},
+  pro:{name:"3.0 Про",rank:2,delay:900,info:"Подробные ответы: решение + пример + полезный совет. Доступны расширенные темы."},
+  ultra:{name:"4.0 Ультра",rank:3,delay:1400,info:"Максимум ума: всё из Про, самые сложные темы и подсказки, что спросить ещё. Самый неторопливый."}
+};
+let aiMode=store.get("aiMode")||"fast";
+if(!AI_MODES[aiMode])aiMode="fast";
+document.querySelectorAll(".modebtn").forEach(b=>b.addEventListener("click",()=>{
+  aiMode=b.dataset.mode;
+  store.set("aiMode",aiMode);
+  renderMode();
+  $("chatLog").innerHTML="";
+  addChat("ИИ","Включён режим "+AI_MODES[aiMode].name+". Спрашивай!");
+}));
+function renderMode(){
+  document.querySelectorAll(".modebtn").forEach(b=>b.classList.toggle("on",b.dataset.mode===aiMode));
+  $("modeInfo").textContent=AI_MODES[aiMode].info;
+}
+renderMode();
+
+/* База знаний. tier: 0 — знают все режимы, 1 — с 2.5 Плюс, 2 — с 3.0 Про, 3 — только 4.0 Ультра.
+   ex — пример (с 2.5 Плюс), tip — совет (с 3.0 Про), next — что спросить ещё (только 4.0 Ультра). */
+const KB=[
+  {re:/^(привет|здравствуй|здарова|хай|салам|добрый день|доброе утро)/,tier:0,
+   a:"Привет! 😎 Я работаю офлайн в режиме {MODE}. Могу объяснять математику, решать примеры и отвечать на вопросы из моей базы."},
+  {re:/как дела|как ты/,tier:0,a:"У меня отлично! Готов помогать тебе с учёбой 🚀"},
+  {re:/спасибо|благодарю/,tier:0,a:"Всегда пожалуйста! ❤️"},
+  {re:/пока|до свидания/,tier:0,a:"До встречи! Удачи! 👋"},
+  {re:/кто ты|что ты такое/,tier:0,
+   a:"Я офлайн-математический помощник с четырьмя режимами: 2.0 Быстрый, 2.5 Плюс, 3.0 Про и 4.0 Ультра. Чем выше режим — тем умнее и подробнее ответы.",
+   tip:"Переключить режим можно кнопками над чатом."},
+  {re:/что ты умеешь|чем можешь помочь|помоги/,tier:0,
+   a:"Умею решать примеры и проценты, объяснять темы математики и учиться у тебя через «Научи помощника».",
+   tip:"База на 36 тем, но доступны они по-разному: 2.0 знает 20, а 4.0 Ультра — все 36. Попробуй переключить режим!"},
+  {re:/какие режимы|какие версии|какой режим лучше|какой режим умнее/,tier:0,
+   a:"У меня 4 режима: ⚡ 2.0 Быстрый — мгновенно и коротко; ➕ 2.5 Плюс — с примерами; 🧠 3.0 Про — с примерами и советами; 🚀 4.0 Ультра — максимум тем и подсказки. Переключаются кнопками над чатом!"},
+  {re:/что такое умножение/,tier:0,
+   a:"Умножение — это повторное сложение одинаковых чисел.",
+   ex:"4 × 3 = 4 + 4 + 4 = 12.",
+   tip:"Замени 6 × 4 на 6 + 6 + 6 + 6 — так легче понять смысл.",
+   next:"как умножать в столбик"},
+  {re:/что такое деление/,tier:0,
+   a:"Деление — это разделение числа на равные части.",
+   ex:"12 ÷ 3 = 4.",
+   tip:"Проверяй деление умножением: 4 × 3 = 12 — верно!",
+   next:"как делить в столбик"},
+  {re:/что такое сложение/,tier:0,
+   a:"Сложение объединяет числа в одно целое.",
+   ex:"5 + 3 = 8.",
+   tip:"Хитрость: 9 + 6 = 9 + 1 + 5 = 10 + 5 = 15."},
+  {re:/что такое вычитание/,tier:0,
+   a:"Вычитание показывает, сколько останется, если убрать часть.",
+   ex:"9 − 4 = 5.",
+   tip:"Проверка: 5 + 4 = 9."},
+  {re:/что такое дробь|объясни дроби/,tier:0,
+   a:"Дробь показывает часть целого: 1/2 — одна из двух равных частей.",
+   tip:"Складывать и умножать дроби можно во вкладке «Столбик».",
+   next:"что такое процент"},
+  {re:/что такое процент|объясни проценты/,tier:0,
+   a:"Процент — это одна сотая часть числа: 1% = 1/100.",
+   ex:"10% от 200 = 20.",
+   tip:"10% — это просто число ÷ 10. Очень быстрый способ!",
+   next:"как найти процент"},
+  {re:/как найти процент/,tier:0,
+   a:"Умножь число на нужный процент и раздели на 100.",
+   ex:"20% от 500 = 500 × 20 ÷ 100 = 100.",
+   tip:"А 50% — это просто половина числа."},
+  {re:/что такое уравнение/,tier:0,
+   a:"Уравнение — равенство с неизвестным числом.",
+   ex:"x + 5 = 10, значит x = 5.",
+   tip:"Линейные уравнения решаются во вкладке «Столбик»."},
+  {re:/что такое периметр/,tier:0,
+   a:"Периметр — сумма длин всех сторон фигуры.",
+   ex:"Квадрат со стороной 3 см: 3 + 3 + 3 + 3 = 12 см.",
+   tip:"Периметр меряется теми же единицами, что и стороны.",
+   next:"что такое площадь"},
+  {re:/что такое нод|что такое наибольший общий делитель/,tier:0,
+   a:"НОД — наибольшее число, на которое делятся оба числа без остатка.",
+   ex:"НОД(12, 18) = 6.",
+   tip:"Считается во вкладке «Столбик».",
+   next:"что такое нок"},
+  {re:/что такое нок|что такое наименьшее общее кратное/,tier:0,
+   a:"НОК — наименьшее число, которое делится на оба числа.",
+   ex:"НОК(4, 6) = 12.",
+   tip:"Считается во вкладке «Столбик»."},
+  {re:/как умножать в столбик/,tier:0,
+   a:"Умножай верхнее число на каждую цифру нижнего справа налево. Для десятков сдвигай промежуточный результат на один разряд влево, затем сложи строки.",
+   tip:"Тренировка есть во вкладке «Столбик»."},
+  {re:/как делить в столбик/,tier:0,
+   a:"Слева направо выбери часть делимого, которую можно разделить на делитель. Запиши цифру частного, умножь её на делитель, вычти и снеси следующую цифру.",
+   tip:"Тренировка есть во вкладке «Столбик»."},
+  {re:/что такое степень/,tier:1,
+   a:"Степень — это повторное умножение числа на себя.",
+   ex:"2 в кубе: 2 × 2 × 2 = 8.",
+   tip:"Считай степени в калькуляторе кнопкой ^."},
+  {re:/что такое угол/,tier:1,
+   a:"Угол — фигура из двух лучей, выходящих из одной точки.",
+   ex:"Прямой угол — 90°, как угол твоей тетради.",
+   tip:"Острый угол меньше 90°, тупой — больше 90°."},
+  {re:/что такое (радиус|диаметр)|отличается радиус от диаметра/,tier:1,
+   a:"Радиус — отрезок от центра окружности до её края. Диаметр — через весь центр, от края до края.",
+   ex:"Если радиус 5 см, то диаметр 10 см.",
+   tip:"Диаметр всегда равен двум радиусам."},
+  {re:/что такое чётное|чем отличается чётное/,tier:1,
+   a:"Чётные числа делятся на 2 без остатка, нечётные — нет.",
+   ex:"2, 4, 6, 8 — чётные; 3, 5, 7 — нечётные.",
+   tip:"Чётные всегда кончаются на 0, 2, 4, 6 или 8."},
+  {re:/как решать задачи|научись решать задачи|где решать задачи/,tier:1,
+   a:"Открой вкладку «Задачи»! Я там решаю текстовые задачи по действиям с пояснениями.",
+   ex:"«В 3 коробках 12 карандашей. Сколько в 5 таких же?» — напиши это там.",
+   tip:"Также умею «разделили поровну», «по N рублей», «на/в N больше» и задачи с задуманным числом."},
+  {re:/площадь круга|площадь окружности/,tier:2,
+   a:"Площадь круга находят по формуле S = π × r². Здесь r — радиус, а π ≈ 3,14.",
+   ex:"Если радиус 3 см: S ≈ 3,14 × 3² = 3,14 × 9 = 28,26 см².",
+   tip:"Если дан диаметр, сначала раздели его на 2 — получишь радиус."},
+  {re:/что такое площадь/,tier:2,
+   a:"Площадь — сколько места занимает фигура на поверхности.",
+   ex:"Прямоугольник 3 см × 4 см: площадь 12 см².",
+   tip:"Площадь меряют в квадратных единицах: см², м².",
+   next:"что такое объём"},
+  {re:/что такое объём/,tier:2,
+   a:"Объём — сколько места занимает тело в трёх измерениях: длина, ширина, высота.",
+   ex:"Куб со стороной 2 см: 2 × 2 × 2 = 8 см³.",
+   tip:"1 литр = 1000 см³, так что объём можно мерить литрами!"},
+  {re:/как округлять|что такое округление|округли число/,tier:2,
+   a:"Округление — замена числа на ближайшее «круглое».",
+   ex:"47 округляем до десятков → 50, а 43 → 40.",
+   tip:"Правило: 5 и больше — вверх, 4 и меньше — вниз."},
+  {re:/что такое среднее арифметическое|как найти среднее/,tier:2,
+   a:"Среднее арифметическое — сумма всех чисел, делённая на их количество.",
+   ex:"Среднее 4 и 5: (4 + 5) ÷ 2 = 4,5.",
+   tip:"Именно так считают средний балл оценок!"},
+  {re:/как умножать на 10|умножение на 10|как умножать на 100/,tier:2,
+   a:"Чтобы умножить на 10 — допиши справа ноль, на 100 — два нуля.",
+   ex:"37 × 10 = 370, а 37 × 100 = 3700.",
+   tip:"При делении на 10 наоборот — убираешь ноль."},
+  {re:/теорема пифагора|что такое пифагор/,tier:3,
+   a:"Теорема Пифагора: в прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов.",
+   ex:"Катеты 3 и 4: 3² + 4² = 9 + 16 = 25. Гипотенуза = √25 = 5.",
+   tip:"Проверь в калькуляторе: √(9+16) = 5!"},
+  {re:/что такое пи|число пи/,tier:3,
+   a:"π — число, равное отношению длины окружности к её диаметру. Оно одинаково для любой окружности!",
+   ex:"π ≈ 3,14. Если диаметр 10 см, длина окружности ≈ 31,4 см.",
+   tip:"π — бесконечная дробь: 3,14159265358979..."},
+  {re:/что такое модуль/,tier:3,
+   a:"Модуль — расстояние от числа до нуля. Он всегда положительный.",
+   ex:"|−7| = 7 и |7| = 7.",
+   tip:"Модуль убирает минус: это просто расстояние, а направление неважно."},
+  {re:/что такое пропорция/,tier:3,
+   a:"Пропорция — равенство двух отношений.",
+   ex:"1/2 = 4/8.",
+   tip:"Основное свойство: a : b = c : d → a × d = b × c. Так решают задачи «крестиком»."},
+  {re:/что такое скорость/,tier:3,
+   a:"Скорость показывает, какой путь проходит тело за единицу времени.",
+   ex:"60 км/ч — значит 60 км за каждый час.",
+   tip:"Путь = скорость × время. Задачи на движение — во вкладке «Задачи»."},
+  {re:/что такое отрицательные числа/,tier:1,
+   a:"Отрицательные числа меньше нуля. Перед ними стоит знак минус: −1, −2, −3. На числовой прямой они находятся левее нуля.",
+   ex:"−5 меньше, чем −2, потому что −5 расположено левее −2.",
+   tip:"Представь температуру: −8 °C холоднее, чем −3 °C."},
+  {re:/что такое положительные числа/,tier:1,
+   a:"Положительные числа больше нуля. У них обычно не пишут знак плюс: 1, 2, 3, 4…",
+   ex:"+7 = 7, а −7 — отрицательное число."},
+  {re:/что такое числовая прямая/,tier:1,
+   a:"Числовая прямая — линия, на которой отмечают числа. Ноль находится в центре отсчёта, положительные числа идут вправо, отрицательные — влево.",
+   ex:"Слева направо: −3, −2, −1, 0, 1, 2, 3."},
+  {re:/что такое делимость|признаки делимости/,tier:2,
+   a:"Делимость показывает, можно ли разделить число на другое без остатка.",
+   ex:"Число делится на 2, если оканчивается на 0, 2, 4, 6 или 8. На 5 — если оканчивается на 0 или 5.",
+   tip:"Чтобы проверить делимость на 3, сложи цифры числа: если сумма делится на 3, то и число делится на 3."},
+  {re:/что такое простое число/,tier:2,
+   a:"Простое число — натуральное число больше 1, у которого ровно два делителя: 1 и само число.",
+   ex:"2, 3, 5, 7 и 11 — простые числа. Число 1 не является простым."},
+  {re:/что такое составное число/,tier:2,
+   a:"Составное число — натуральное число больше 1, у которого больше двух делителей.",
+   ex:"У числа 6 есть делители 1, 2, 3 и 6, поэтому оно составное."},
+  {re:/что такое координатная плоскость/,tier:3,
+   a:"Координатная плоскость — плоскость с двумя перпендикулярными числовыми осями: горизонтальной X и вертикальной Y.",
+   ex:"Точка (3; 2): от нуля идём на 3 вправо и на 2 вверх.",
+   tip:"Координаты записывают именно в порядке (x; y)."},
+  {re:/что такое масштаб/,tier:2,
+   a:"Масштаб показывает, во сколько раз расстояние на карте или чертеже меньше настоящего расстояния.",
+   ex:"Масштаб 1:100 означает: 1 см на чертеже — это 100 см, то есть 1 м в реальности."},
+  {re:/что такое средняя скорость/,tier:3,
+   a:"Средняя скорость равна всему пройденному пути, делённому на всё затраченное время.",
+   ex:"120 км за 2 часа: 120 ÷ 2 = 60 км/ч.",
+   tip:"Если скорость менялась, нельзя просто сложить скорости и разделить на 2 — используй общий путь и общее время."},
+  {re:/что такое формула/,tier:1,
+   a:"Формула — короткая запись правила или зависимости с помощью букв, чисел и знаков.",
+   ex:"S = a × b — формула площади прямоугольника: длина умножается на ширину."}
+];
+/* ===== ИИ 5.0: распознавание разных формулировок =====
+   Это локальная система нормализации и синонимов, а не облачная нейросеть. */
+function normalizeAIQuestion(question){
+  let q=String(question||"").toLowerCase().replace(/ё/g,"е");
+  q=q.replace(/[?!.,;:()\[\]{}«»"']/g," ").replace(/\s+/g," ").trim();
+  q=q.replace(/^(?:пожалуйста\s+)?(?:объясни мне|объясни|расскажи мне|расскажи|поясни|подскажи|скажи|дай определение|что означает|что значит|что такое)\s+/,"");
+  q=q.replace(/^(?:мне нужно|мне надо|хочу узнать)\s+/,"");
+  const aliases=[
+    [/площадь(?:ю)? (?:круга|окружности)|(?:круга|окружности) площадь|формула площади круга|как (?:найти|посчитать|вычислить) площадь круга/,"площадь круга"],
+    [/(?:формула|как найти|как посчитать|как вычислить) площадь/,"что такое площадь"],
+    [/(?:как найти|как посчитать|как вычислить) периметр|формула периметра/,"что такое периметр"],
+    [/(?:как найти|как посчитать|как вычислить) процент|формула процентов|процент от числа/,"как найти процент"],
+    [/(?:что значит|значение) дроби|часть целого/,"что такое дробь"],
+    [/(?:решить|решение) уравнение|как решать уравнения/,"что такое уравнение"],
+    [/(?:наибольший общий делитель|общий делитель)/,"что такое нод"],
+    [/(?:наименьшее общее кратное|общее кратное)/,"что такое нок"],
+    [/(?:умножение|умножать) в столбик|как перемножать столбиком/,"как умножать в столбик"],
+    [/(?:деление|делить) в столбик|как разделить столбиком/,"как делить в столбик"],
+    [/(?:среднее арифметическое|средний балл)/,"как найти среднее"],
+    [/(?:теорема пифагора|пифагорова теорема)/,"теорема пифагора"]
+  ];
+  for(const [re,to] of aliases){if(re.test(q))return to;}
+  const topicAliases=[
+    [/умножени[еяю]/,"что такое умножение"],
+    [/делени[еяю]/,"что такое деление"],
+    [/сложени[еяю]/,"что такое сложение"],
+    [/вычитани[еяю]/,"что такое вычитание"],
+    [/дроб[ьи]/,"что такое дробь"],
+    [/процент[а-я]*/,"что такое процент"],
+    [/уравнени[еяю]/,"что такое уравнение"],
+    [/периметр/,"что такое периметр"],
+    [/площадь/,"что такое площадь"],
+    [/объем/,"что такое объем"],
+    [/степен[ьи]/,"что такое степень"],
+    [/уг[оа]л/,"что такое угол"],
+    [/радиус|диаметр/,"что такое радиус"],
+    [/четн[оеый]|нечетн[оеый]/,"что такое четное"],
+    [/округлени[еяю]|округл[иить]/,"что такое округление"],
+    [/скорост[ьи]/,"что такое скорость"],
+    [/отрицательн[ыеых] числ[ао]/,"что такое отрицательные числа"],
+    [/положительн[ыеых] числ[ао]/,"что такое положительные числа"],
+    [/числов(?:ая|ой) прям(?:ая|ую)|числовая ось/,"что такое числовая прямая"],
+    [/делимост[ьи]|признак делимости/,"что такое делимость"],
+    [/прост(?:ое|ых) числ[оа]/,"что такое простое число"],
+    [/составн(?:ое|ых) числ[оа]/,"что такое составное число"],
+    [/координатн[аяую]+ плоскост[ьи]/,"что такое координатная плоскость"],
+    [/масштаб[аеу]?/,"что такое масштаб"],
+    [/средн(?:яя|юю) скорост[ьи]/,"что такое средняя скорость"],
+    [/формул[аыуе]/,"что такое формула"],
+    [/пропорци[яи]/,"что такое пропорция"],
+    [/модул[ьяе]/,"что такое модуль"],
+    [/(?:число пи|^пи$)/,"что такое пи"]
+  ];  for(const [re,to] of topicAliases){if(re.test(q))return to;}
+  return q;
+}
+const TIER_NAMES={1:"2.5 Плюс",2:"3.0 Про",3:"4.0 Ультра"};
+function offlineAI(question,forNeon){
+  const q=normalizeAIQuestion(question);
+  if(!q)return "Напиши вопрос — постараюсь помочь 🙂";
+
+  const learned=JSON.parse(store.get("offlineKnowledge")||"[]");
+  const match=learned.find(item=>q===item.q.toLowerCase().trim().replace(/ё/g,"е") || q.includes(item.q.toLowerCase().trim().replace(/ё/g,"е")));
+  if(match)return match.a;
+
+  /* v9: в Неоне (онлайн) нет режимов — даём самый полный ответ */
+  const rank=forNeon?3:AI_MODES[aiMode].rank;
+  const hit=KB.find(e=>e.re.test(q));
+  if(hit){
+    if(hit.tier>rank){
+      return forNeon
+        ?"Эту тему я знаю в офлайн-помощнике 🙈 Он в разделе ниже на этой странице — спроси у него!"
+        :"Эту тему я знаю, но только в режиме "+TIER_NAMES[hit.tier]+" и выше 🙈 Переключи режим над чатом и спроси ещё раз!";
+    }
+    let out=hit.a.replace("{MODE}",forNeon?"Неон":AI_MODES[aiMode].name);
+    if(hit.ex&&rank>=1)out+="\n\n📌 Пример: "+hit.ex;
+    if(hit.tip&&rank>=2)out+="\n💡 Совет: "+hit.tip;
+    if(hit.next&&rank>=3)out+="\n🎓 Можно спросить ещё: "+hit.next;
+    return out;
+  }
+
+  const percent=q.match(/(-?\d+(?:[.,]\d+)?)\s*%\s*от\s*(-?\d+(?:[.,]\d+)?)/);
+  if(percent){
+    const p=Number(percent[1].replace(",",".")),n=Number(percent[2].replace(",","."));
+    let out="Решение: "+fmt2(p)+"% от "+fmt2(n)+" = "+fmt2(p*n/100);
+    if(rank>=2)out+="\n💡 Объясняю: "+fmt2(p)+" × "+fmt2(n)+" ÷ 100 = "+fmt2(p*n/100)+". Процент — это сотая часть, поэтому делим на 100.";
+    return out;
+  }
+  const expr=q.match(/-?\d+(?:[.,]\d+)?(?:\s*[+\-*/×÷^]\s*-?\d+(?:[.,]\d+)?)+/);
+  if(expr){
+    try{
+      let out="Решение: "+expr[0]+" = "+fmt(smartCalculate(expr[0]));
+      if(rank>=2)out+="\n💡 Считал по правилам: сначала скобки, потом степени, потом × и ÷, и только в конце + и −.";
+      return out;
+    }
+    catch(err){return "Не получилось решить. Проверь пример.";}
+  }
+  /* v9: для Неона текст без «режимов/версий» — они есть только у офлайн-помощника */
+  return forNeon
+    ?"Такого ответа в моей офлайн-базе нет 🤔 Я запомнил вопрос: когда лимит обновится (после 03:00 по Москве), спроси ещё раз — отвечу с настоящего сервера. А пока попробуй офлайн-помощника ниже или научи меня в разделе «Научи помощника»."
+    :"Я пока не знаю ответа 🤔 В режиме 4.0 Ультра моя база самая большая — переключи меня над чатом! Или обучи меня сам: добавь вопрос и ответ в разделе «Научи помощника».";
+}
+function addChat(who,text){
+  const log=$("chatLog");
+  const line=document.createElement("div");
+  line.className=who==="Ты"?"user":"bot";
+  line.textContent=(who==="Ты"?"🧑 ":"🤖 ")+text;
+  log.appendChild(line);log.scrollTop=log.scrollHeight;
+  return line;
+}
+function ask(){
+  const q=$("question").value.trim();if(!q)return;
+  addChat("Ты",q);$("question").value="";
+  const agrRes=agreementReply(q,true);
+  if(agrRes){addChat("ИИ",agrRes);return;}
+  const mode=AI_MODES[aiMode];
+  if(!mode.delay){addChat("ИИ",decorateReply(offlineAI(q)));return;}
+  const think=addChat("ИИ","💭 Думаю…");
+  setTimeout(()=>{think.remove();addChat("ИИ",decorateReply(offlineAI(q)));},mode.delay);
+}
+$("askBtn").addEventListener("click",ask);
+$("question").addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
+$("clearChat").addEventListener("click",()=>{
+  $("chatLog").innerHTML="";
+  addChat("ИИ","Диалог очищен. Что хочешь узнать?");
+});
+$("saveKnowledge").addEventListener("click",()=>{
+  const q=$("teachQuestion").value.trim(),a=$("teachAnswer").value.trim();
+  if(!q||!a){$("knowledgeStatus").textContent="Заполни оба поля.";return;}
+  const data=JSON.parse(store.get("offlineKnowledge")||"[]");
+  const old=data.findIndex(x=>x.q.toLowerCase()===q.toLowerCase());
+  if(old>=0)data[old].a=a;else data.push({q,a});
+  store.set("offlineKnowledge",JSON.stringify(data));
+  $("teachQuestion").value="";$("teachAnswer").value="";
+  $("knowledgeStatus").textContent="Сохранено! Мои знания: "+data.length+".";
+});
+$("clearKnowledge").addEventListener("click",()=>{
+  if(confirm("Удалить все знания, которые ты добавил?")){
+    store.del("offlineKnowledge");$("knowledgeStatus").textContent="Добавленные знания удалены.";
+  }
+});
+$("knowledgeStatus").textContent="Сохранённых знаний: "+JSON.parse(store.get("offlineKnowledge")||"[]").length+".";
+
+/* ===== v8: НАСТРОЙКИ (тема, шрифт, регион, счётчик ИИ, соглашения) + тихий офлайн при лимите =====
+   Новые ключи: calc_theme, calc_font, calc_region, calc_agree, calc_limit_until.
+   Все старые ключи localStorage не трогаем! ===== */
+const THEMES=["neon","ocean","matrix","sunset","gold"];
+let uiTheme=store.get("calc_theme")||"neon";
+if(!THEMES.includes(uiTheme))uiTheme="neon";
+let uiFont=store.get("calc_font")||"normal";
+if(!["normal","big","max"].includes(uiFont))uiFont="normal";
+function paintLook(){
+  document.body.setAttribute("data-theme",uiTheme);
+  document.body.setAttribute("data-font",uiFont);
+  document.querySelectorAll(".theme-sw").forEach(el=>el.classList.toggle("active",el.dataset.th===uiTheme));
+  document.querySelectorAll(".font-opt").forEach(el=>el.classList.toggle("active",el.dataset.f===uiFont));
+}
+function pickTheme(t){uiTheme=THEMES.includes(t)?t:"neon";store.set("calc_theme",uiTheme);paintLook();}
+function pickFont(f){uiFont=["normal","big","max"].includes(f)?f:"normal";store.set("calc_font",uiFont);paintLook();}
+
+/* Регион России -> часовой пояс счётчика ИИ (все субъекты РФ, 11 часовых зон) */
+const RU_REGIONS=[
+  ["Авто — как на телефоне",null],
+  ["Калининградская область",2],
+  ["Москва",3],["Московская область",3],["Санкт-Петербург",3],["Ленинградская область",3],
+  ["Республика Адыгея",3],["Республика Калмыкия",3],["Республика Карелия",3],["Республика Коми",3],
+  ["Республика Крым",3],["Севастополь",3],["Архангельская область",3],["Вологодская область",3],
+  ["Белгородская область",3],["Брянская область",3],["Владимирская область",3],["Воронежская область",3],
+  ["Ивановская область",3],["Калужская область",3],["Костромская область",3],["Курская область",3],
+  ["Липецкая область",3],["Мурманская область",3],["Ненецкий автономный округ",3],["Новгородская область",3],
+  ["Псковская область",3],["Орловская область",3],["Рязанская область",3],["Смоленская область",3],
+  ["Тамбовская область",3],["Тверская область",3],["Тульская область",3],["Ярославская область",3],
+  ["Нижегородская область",3],["Кировская область",3],["Республика Марий Эл",3],["Республика Мордовия",3],
+  ["Республика Татарстан",3],["Чувашская Республика",3],["Пензенская область",3],["Саратовская область",3],
+  ["Ульяновская область",3],["Республика Дагестан",3],["Республика Ингушетия",3],["Кабардино-Балкарская Республика",3],
+  ["Карачаево-Черкесская Республика",3],["Республика Северная Осетия — Алания",3],["Чеченская Республика",3],
+  ["Ставропольский край",3],["Краснодарский край",3],["Ростовская область",3],["Астраханская область",3],
+  ["Волгоградская область",3],["Донецкая Народная Республика",3],["Луганская Народная Республика",3],
+  ["Запорожская область",3],["Херсонская область",3],
+  ["Самарская область",4],["Удмуртская Республика",4],
+  ["Республика Башкортостан",5],["Пермский край",5],["Курганская область",5],["Оренбургская область",5],
+  ["Свердловская область",5],["Челябинская область",5],["Тюменская область",5],
+  ["Ханты-Мансийский АО — Югра",5],["Ямало-Ненецкий АО",5],
+  ["Республика Алтай",6],["Алтайский край",6],["Кемеровская область — Кузбасс",6],
+  ["Новосибирская область",6],["Омская область",6],["Томская область",6],
+  ["Республика Тыва",7],["Республика Хакасия",7],["Красноярский край",7],
+  ["Республика Бурятия",8],["Иркутская область",8],
+  ["Республика Саха (Якутия)",9],["Забайкальский край",9],["Амурская область",9],
+  ["Приморский край",10],["Хабаровский край",10],["Еврейская автономная область",10],
+  ["Сахалинская область",11],["Магаданская область",11],
+  ["Камчатский край",12],["Чукотский автономный округ",12]
+];
+let regionSel=store.get("calc_region")||"Авто — как на телефоне";
+if(!RU_REGIONS.some(r=>r[0]===regionSel))regionSel="Авто — как на телефоне";
+function getRegionOffset(){const r=RU_REGIONS.find(r=>r[0]===regionSel);return r?r[1]:null;}
+function regionNow(){const off=getRegionOffset();if(off===null)return new Date();const now=new Date();return new Date(now.getTime()+off*3600000+now.getTimezoneOffset()*60000);}
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function regionDayKey(shift){const d=regionNow();if(shift)d.setDate(d.getDate()+shift);return dayKey(d);}
+function renderRegionOptions(){
+  const sel=$("setRegion");if(!sel)return;
+  sel.innerHTML=RU_REGIONS.map(r=>'<option value="'+r[0]+'"'+(r[0]===regionSel?" selected":"")+">"+r[0]+(r[1]!==null?" (UTC+"+r[1]+")":"")+"</option>").join("");
+}
+function pickRegion(name){
+  regionSel=RU_REGIONS.some(r=>r[0]===name)?name:"Авто — как на телефоне";
+  store.set("calc_region",regionSel);
+  renderRegionOptions();
+  paintRegionInfo();
+  naiReqPaint();
+}
+function paintRegionInfo(){
+  const info=$("regionInfo");if(!info)return;
+  const d=regionNow(),p=n=>String(n).padStart(2,"0");
+  const r=naiReqInfo();
+  info.innerHTML="🕐 «"+naiEscape(regionSel)+"»: "+p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes())+"<br>⚡ Ответов ИИ сегодня: "+r.used+" · осталось: "+r.left+"<br>🔄 Лимит сервера обновится в 03:00 по Москве — через "+naiUntilReset().text;
+}
+
+/* ПОЛЬЗОВАТЕЛЬСКИЕ СОГЛАШЕНИЯ: вписал в строку — ИИ помнит всегда */
+let agreements=[];
+try{agreements=JSON.parse(store.get("calc_agree")||"[]")||[];}catch(e){agreements=[];}
+if(!Array.isArray(agreements))agreements=[];
+function saveAgreements(){store.set("calc_agree",JSON.stringify(agreements));renderAgreements();}
+function addAgreement(text){
+  const t=String(text||"").trim();
+  if(!t||t.length<2)return false;
+  if(agreements.some(a=>a.toLowerCase()===t.toLowerCase()))return "dup";
+  agreements.unshift(t);
+  if(agreements.length>50)agreements.length=50;
+  saveAgreements();
+  return true;
+}
+function addAgreementFromInput(){
+  const el=$("agrInput");if(!el)return;
+  const res=addAgreement(el.value);
+  el.value="";
+  if(res===false)el.placeholder="Напиши соглашение подлиннее 🙂";
+}
+function delAgreement(i){agreements.splice(i,1);saveAgreements();}
+function renderAgreements(){
+  const list=$("agrList");if(!list)return;
+  list.innerHTML=agreements.length
+    ?agreements.map((a,i)=>'<div class="agr-item"><span>'+naiEscape(a)+'</span><span class="del-btn" onclick="delAgreement('+i+')">✕</span></div>').join("")
+    :'<div class="small">Пока ни одного соглашения. Например: «зови меня Ваня», «отвечай кратко», «я люблю футбол».</div>';
+}
+function agrWords(s){return String(s).toLowerCase().replace(/ё/g,"е").split(/[^а-яa-z0-9]+/).filter(w=>w.length>2);}
+const AGREE_STOP=["и","в","на","с","по","для","мне","меня","ты","я","он","она","это","что","как","так","же","не","ни","а","но","или","чтобы","когда","всегда","туда","хочешь","будет"];
+function agreementReply(text,deep){
+  const lower=String(text||"").toLowerCase().replace(/[?!.]+$/g,"").trim();
+  const memo=lower.match(/^запомни(?:т[еь])?[\s:,]+(.+)$/i);
+  if(memo&&memo[1]){
+    const t=memo[1].replace(/^(что|чтобы|про то что)\s+/i,"").trim();
+    if(t.length>=2){
+      const res=addAgreement(t);
+      if(res==="dup")return "📜 Это соглашение уже записано — я его помню!";
+      if(res===true)return "📜 Запомнил навсегда: «"+t+"»\nСоглашений в памяти: "+agreements.length+". Буду учитывать это в каждом ответе.";
+    }
+  }
+  if(!agreements.length)return null;
+  if(/(что ты помнишь|что помнишь|мои соглашени|наши соглашени|список соглашени|что я велел|что я просил запомнить|что мы договаривали|какие правила)/.test(lower)){
+    return "📜 Наши соглашения ("+agreements.length+"):\n"+agreements.map((a,i)=>(i+1)+". "+a).join("\n")+"\nЯ помню их всегда — в каждом ответе.";
+  }
+  if(!deep)return null;
+  const nameM=agreements.map(a=>a.match(/(?:зови меня|меня зовут|моё имя|мое имя)\s+([а-яёa-z\-]{2,25})/i)).find(Boolean);
+  if(nameM&&/(как меня зовут|какое моё имя|какое мое имя|кто я такой|кто я такая|моё имя|мое имя)/.test(lower)){
+    const nm=nameM[1];
+    return "Тебя зовут "+nm.charAt(0).toUpperCase()+nm.slice(1)+" — это записано в наших соглашениях, я помню это всегда 📜";
+  }
+  const words=agrWords(lower);
+  if(words.length){
+    let best=null,bestHits=0;
+    for(const a of agreements){
+      const aWords=agrWords(a).filter(w=>!AGREE_STOP.includes(w));
+      if(!aWords.length)continue;
+      let hits=0;
+      for(const uw of words)if(aWords.some(aw=>aw.includes(uw)||uw.includes(aw)))hits++;
+      if(hits>bestHits){bestHits=hits;best=a;}
+    }
+    if(best&&bestHits>=2)return "📜 Помню наше соглашение: «"+best+"»";
+  }
+  return null;
+}
+/* Директивы из соглашений применяются к каждому офлайн-ответу */
+function decorateReply(content){
+  let out=String(content);
+  if(!agreements.length)return out;
+  const nameM=agreements.map(a=>a.match(/(?:зови меня|меня зовут|моё имя|мое имя)\s+([а-яёa-z\-]{2,25})/i)).find(Boolean);
+  if(nameM&&/^(привет|здравствуй|здарова|хай|добрый)/i.test(out)){
+    const nm=nameM[1].charAt(0).toUpperCase()+nameM[1].slice(1);
+    out=out.replace(/^((?:привет|здравствуй|здарова|хай|добрый день|добрый вечер|доброе утро)[!,.]?\s*)/i,"$1"+nm+"! ");
+  }
+  if(agreements.some(a=>/кратко|коротко|короче/i.test(a))&&out.length>230&&!out.includes("```")){
+    out=out.slice(0,227).replace(/\s+\S*$/,"")+"…";
+  }
+  const sign=agreements.map(a=>a.match(/(?:в конце пиши|в конце добавляй|подпись)\s*[:\-]?\s*(.+)/i)).find(Boolean);
+  if(sign&&sign[1]&&sign[1].trim().length>=2&&!out.includes(sign[1].trim())){
+    out+="\n\n📜 "+sign[1].trim();
+  }
+  return out;
+}
+/* Соглашения для онлайн-ИИ: вшиваем в системный промпт каждого запроса */
+function naiSystemFull(){
+  if(!agreements.length)return NAI_SYSTEM;
+  return NAI_SYSTEM+"\n\nПостоянные соглашения пользователя (помни и соблюдай в каждом ответе):\n- "+agreements.join("\n- ");
+}
+
+/* ЛИМИТ: плашку «исчерпан» больше не показываем. Один раз — тихая строка «отвечаю офлайн»,
+   дальше до конца лимита (03:00 МСК) — чистые офлайн-ответы без плашек. */
+function naiLimitActive(){const u=+(store.get("calc_limit_until")||0);return !!u&&Date.now()<u;}
+function naiLimitUntilSet(){
+  const now=new Date();
+  store.set("calc_limit_until",String(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1,0,0,0)));
+}
+let naiOffNote=false;
+function naiOfflineFallback(q, reason){
+  let out=offlineAI(q,true);
+  if(!naiOffNote){
+    out=(reason || "⚠️ Онлайн-сервер временно недоступен. Пока отвечаю офлайн; попробуй отправить вопрос позже.")+"\n\n"+out;
+    naiOffNote=true;
+  }
+  naiFinish(decorateReply(out));
+}
+
+/* Окно настроек: вкладки и открытие */
+function setTab(name){
+  ["ui","region","agree"].forEach(t=>{
+    const pane=$("spane-"+t);if(pane)pane.style.display=t===name?"block":"none";
+    const tab=$("stab-"+t);if(tab)tab.classList.toggle("active",t===name);
+  });
+}
+function openSettings(){
+  renderRegionOptions();
+  renderAgreements();
+  paintLook();
+  paintRegionInfo();
+  setTab("ui");
+  $("setModal").classList.add("open");
+}
+function closeSettings(){$("setModal").classList.remove("open");}
+function initCalcSettings(){
+  paintLook();
+  renderRegionOptions();
+  renderAgreements();
+  paintRegionInfo();
+  const inp=$("agrInput");
+  if(inp)inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addAgreementFromInput();}});
+  $("setModal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeSettings();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSettings();});
+}
+setInterval(()=>{if($("setModal").classList.contains("open"))paintRegionInfo();},30000);
+
+/* ===== Неон ИИ 4.0 — онлайн. Свои ключи: neon_calc_history, neon_req_day, neon_req_used.
+   Ключи калькулятора (mathStreak, mathStreakLast, mathStreakDate, mathStreakBackup, offlineKnowledge и др.) не трогаем! ===== */
+const NEON_TOKEN=''; /* сюда можно вставить ключ с enter.pollinations.ai — лимит перестанет зависеть от IP */
+const NAI_SYSTEM='Ты — Неон ИИ внутри математического приложения. Отвечай по-русски, коротко и понятно школьнику, решения по шагам. Код оформляй в блоках ``` .';
+const NAI_HELLO='⚡ Привет! Я Неон — настоящий ИИ. Спрашивай что угодно: и математику, и всё на свете.';
+const NAI_LIMIT=100;
+/* v12: сбрасываем старую ошибочную блокировку v11 (любой HTTP 402 считался дневным лимитом). */
+if(store.get("neon_limit_fix_v12")!=="1"){
+  store.del("calc_limit_until");
+  store.set("neon_limit_fix_v12","1");
+}
+let naiHistory=[];
+function naiReqInfo(){
+  const today=(getRegionOffset()===null)?new Date().toISOString().slice(0,10):regionDayKey();
+  let day=store.get("neon_req_day"),used=+(store.get("neon_req_used")||0);
+  if(day!==today){day=today;used=0;store.set("neon_req_day",day);store.set("neon_req_used","0");}
+  return{used:used,left:Math.max(0,NAI_LIMIT-used)};
+}
+function naiReqBump(){const r=naiReqInfo();store.set("neon_req_used",String(r.used+1));naiReqPaint();}
+function naiReqPaint(){
+  const c=$("naiChip");if(!c)return;
+  const r=naiReqInfo();
+  c.textContent=r.left+"/"+NAI_LIMIT;
+  c.className="nai-chip"+(r.left<=10?" bad":r.left<=40?" warn":"");
+}
+function naiUntilReset(){
+  const now=new Date();
+  const next=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1,0,0,0);
+  const ms=Math.max(0,next-now.getTime());
+  const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);
+  return{ms:ms,text:(h>0?h+" ч ":"")+m+" мин"};
+}
+function naiEscape(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function naiFmtAI(text){
+  const blocks=[];
+  let t=String(text).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,lang,code)=>{blocks.push({lang:lang||"код",code:code.replace(/\n+$/,"")});return "\u0000B"+(blocks.length-1)+"\u0000";});
+  t=naiEscape(t);
+  t=t.replace(/`([^`\n]+)`/g,'<span class="inlinecode">$1</span>');
+  t=t.replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
+  t=t.replace(/\n/g,"<br>");
+  t=t.replace(/\u0000B(\d+)\u0000/g,(m,i)=>{
+    const b=blocks[Number(i)];
+    return '<div class="codewrap"><div class="codehead"><span>'+naiEscape(b.lang)+'</span><button class="copy-code-btn" onclick="naiCopy(this)">Скопировать</button></div><pre class="codeblock">'+naiEscape(b.code)+'</pre></div>';
+  });
+  return t;
+}
+function naiCopy(btn){
+  const pre=btn.closest(".codewrap").querySelector(".codeblock");
+  const done=()=>{btn.textContent="Готово!";setTimeout(()=>{btn.textContent="Скопировать";},1500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(pre.textContent).then(done).catch(()=>naiFallbackCopy(pre.textContent,done));}
+  else naiFallbackCopy(pre.textContent,done);
+}
+function naiFallbackCopy(text,done){
+  const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");done();}catch(e){}
+  ta.remove();
+}
+function naiAdd(html,who){
+  const log=$("naiLog");
+  const line=document.createElement("div");
+  line.className=who==="u"?"nai-u":"nai-b";
+  line.innerHTML=html;
+  log.appendChild(line);log.scrollTop=log.scrollHeight;
+  return line;
+}
+function naiLimitRow(){
+  const row=document.createElement("div");
+  row.className="nai-limitrow";
+  row.innerHTML='<button class="nai-limitbtn" onclick="naiCheckLimit(this)">Проверить лимит</button><span class="nai-limitstatus"></span>';
+  return row;
+}
+function naiSave(){store.set("neon_calc_history",JSON.stringify(naiHistory.slice(-40)));}
+function naiRender(){
+  const log=$("naiLog");log.innerHTML="";
+  if(!naiHistory.length){naiAdd(naiEscape(NAI_HELLO),"b");return;}
+  naiHistory.forEach(m=>{
+    naiAdd(m.role==="user"?naiEscape(m.content).replace(/\n/g,"<br>"):naiFmtAI(m.content),m.role==="user"?"u":"b");
+    if(m.limit&&naiLimitActive())$("naiLog").appendChild(naiLimitRow());
+  });
+  log.scrollTop=log.scrollHeight;
+}
+function naiLimitMsg(){
+  const txt="На бесплатном сервере на сегодня ответы закончились (лимит — 100 ответов в сутки на IP). Ответы вернутся в 03:00 по Москве — через "+naiUntilReset().text+". Диалог сохранён.";
+  naiHistory.push({role:"assistant",content:txt,limit:true});
+  naiSave();
+  naiAdd(naiEscape(txt).replace(/\n/g,"<br>"),"b");
+  $("naiLog").appendChild(naiLimitRow());
+  $("naiLog").scrollTop=$("naiLog").scrollHeight;
+}
+function naiFinish(ans){
+  naiHistory.push({role:"assistant",content:ans});
+  naiSave();
+  naiAdd(naiFmtAI(ans),"b");
+}
+function naiNetErr(msg){naiAdd(naiEscape(msg).replace(/\n/g,"<br>"),"b");}
+async function naiAsk(){
+  const q=$("naiQuestion").value.trim();if(!q)return;
+  $("naiQuestion").value="";
+  naiHistory.push({role:"user",content:q});
+  naiAdd(naiEscape(q).replace(/\n/g,"<br>"),"u");
+  naiSave();
+  const think=naiAdd("🤖 Думаю…","b");
+  const agrRes=agreementReply(q,false);
+  if(agrRes){think.remove();naiFinish(agrRes);return;}
+  if(naiLimitActive()){
+    think.remove();
+    naiOfflineFallback(q,"🚫 Подтверждённый дневной лимит сервера исчерпан. Попробуй снова после сброса лимита.");
+    return;
+  }
+  try{
+    /* Считаем одно сообщение один раз. В старой версии резервный GET
+       увеличивал счётчик повторно и мог преждевременно съедать локальный лимит. */
+    naiReqBump();
+    const ctrl=new AbortController();
+    const to=setTimeout(()=>ctrl.abort(),45000);
+    const res=await fetch("https://text.pollinations.ai/openai",{
+      method:"POST",
+      headers:Object.assign({"Content-Type":"application/json"},NEON_TOKEN?{"Authorization":"Bearer "+NEON_TOKEN}:{}),
+      body:JSON.stringify({model:"openai",messages:[{role:"system",content:naiSystemFull()}].concat(naiHistory.filter(m=>!m.limit).slice(-16).map(m=>({role:m.role,content:m.content})))}),
+      signal:ctrl.signal
+    });
+    clearTimeout(to);
+    if(res.ok){
+      const data=await res.json();
+      const ans=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+      if(ans){think.remove();naiFinish(String(ans));return;}
+      think.remove();
+      naiOfflineFallback(q,"⚠️ Сервер вернул пустой ответ. Пока отвечаю офлайн; попробуй ещё раз позже.");
+      return;
+    }
+    let body="";
+    try{body=await res.text();}catch(e){}
+    think.remove();
+    const quota=/FREE_LIMIT|daily.{0,30}limit|limit.{0,30}daily|quota.{0,30}(exceed|limit)|rate limit/i.test(body);
+    if(res.status===402 && quota){
+      naiLimitUntilSet();
+      naiOfflineFallback(q,"🚫 Сервер подтвердил, что дневный лимит исчерпан. Пока отвечаю офлайн.");
+    }else if(res.status===429){
+      naiOfflineFallback(q,"⏳ Сервер временно ограничил частоту запросов (HTTP 429). Это не означает, что все 100 сообщений закончились. Попробуй позже.");
+    }else{
+      naiOfflineFallback(q,"⚠️ Онлайн-сервер отклонил запрос (HTTP "+res.status+"). Это не списывает оставшиеся сообщения в приложении. Подробность: "+String(body).replace(/\s+/g," ").slice(0,180));
+    }
+  }catch(e){
+    think.remove();
+    naiOfflineFallback(q,"⚠️ Не удалось связаться с онлайн-сервером (сеть, тайм-аут или блокировка запроса). Это не означает, что дневной лимит исчерпан.");
+  }
+}
+async function naiCheckLimit(btn){
+  const row=btn.parentElement;
+  const st=row.querySelector(".nai-limitstatus");
+  btn.disabled=true;btn.textContent="Проверяю…";
+  try{
+    const ctrl=new AbortController();
+    const to=setTimeout(()=>ctrl.abort(),30000);
+    const res=await fetch("https://text.pollinations.ai/openai",{
+      method:"POST",
+      headers:Object.assign({"Content-Type":"application/json"},NEON_TOKEN?{"Authorization":"Bearer "+NEON_TOKEN}:{}),
+      body:JSON.stringify({model:"openai",messages:[{role:"user",content:"Ответь одним словом: ок"}]}),
+      signal:ctrl.signal
+    });
+    clearTimeout(to);
+    if(res.ok){store.del("calc_limit_until");row.innerHTML='<span class="nai-limitok">Лимит восстановился — можешь писать!</span>';return;}
+    btn.disabled=false;btn.textContent="Проверить снова";
+    if(res.status===402)st.textContent="Пока нет. Ждать осталось: "+naiUntilReset().text;
+    else st.textContent="Сервер не отвечает, попробуй ещё раз.";
+  }catch(e){
+    btn.disabled=false;btn.textContent="Проверить снова";
+    st.textContent="Нет сети — проверь интернет.";
+  }
+}
+$("naiSendBtn").addEventListener("click",naiAsk);
+$("naiQuestion").addEventListener("keydown",e=>{if(e.key==="Enter")naiAsk();});
+$("naiClearBtn").addEventListener("click",()=>{naiHistory=[];naiSave();naiRender();});
+/* при открытии вкладки — доскролл лога Неона до низа (кнопка лимита всегда видна) */
+document.querySelectorAll(".ni").forEach(n=>n.addEventListener("click",()=>{setTimeout(()=>{$("naiLog").scrollTop=$("naiLog").scrollHeight;},60);}));
+try{naiHistory=JSON.parse(store.get("neon_calc_history")||"[]");}catch(e){naiHistory=[];}
+/* v8: старые повторы плашки «лимит исчерпан» вычищаем — оставляем только последнюю */
+if(Array.isArray(naiHistory)){
+  const lastLim=naiHistory.map((m,i)=>m&&m.limit?i:-1).filter(i=>i>=0).pop();
+  if(lastLim!==undefined)naiHistory=naiHistory.filter((m,i)=>!m.limit||i===lastLim);
+}else{naiHistory=[];}
+naiRender();
+naiReqPaint();
+initCalcSettings();
+
+/* ===== Столбик ===== */
+function getInteger(id){
+  const value=$(id).value.trim();
+  if(!/^-?\d+$/.test(value))throw Error("Введи целое число.");
+  const n=Number(value);if(!Number.isSafeInteger(n))throw Error("Слишком большое число.");
+  return n;
+}
+$("mulBtn").addEventListener("click",()=>{
+  try{
+    const a=getInteger("mulA"),b=getInteger("mulB"),result=a*b;
+    if(!Number.isSafeInteger(result))throw Error("Результат слишком большой.");
+    const x=Math.abs(a),y=Math.abs(b),digits=String(y).split("").reverse();
+    const parts=digits.map((d,i)=>x*Number(d)*10**i);
+    const width=Math.max(String(x).length,String(y).length+2,String(Math.abs(result)).length,...parts.map(v=>String(v).length))+2;
+    const lines=[String(x).padStart(width),("× "+y).padStart(width),"-".repeat(width)];
+    parts.forEach((v,i)=>lines.push(((i===0?"":"+")+v).padStart(width)));
+    lines.push("-".repeat(width),String(Math.abs(result)).padStart(width));
+    if(result<0)lines.push("(Ответ отрицательный)");
+    $("mulResult").textContent="Ответ: "+result;$("mulSteps").textContent=lines.join("\n");$("mulSteps").hidden=false;
+  }catch(e){$("mulResult").textContent=e.message;$("mulSteps").hidden=true;}
+});
+$("divBtn").addEventListener("click",()=>{
+  try{
+    const a=getInteger("divA"),b=getInteger("divB");if(b===0)throw Error("На ноль делить нельзя.");
+    const x=Math.abs(a),y=Math.abs(b),digits=String(x);
+    let rem=0,quotient="",started=false;const work=[];
+    for(let i=0;i<digits.length;i++){
+      const current=rem*10+Number(digits[i]),qd=Math.floor(current/y),prod=qd*y;
+      rem=current-prod;quotient+=String(qd);
+      if(qd>0||started){
+        started=true;
+        const start=Math.max(0,i-String(current).length+1);
+        const indent=" ".repeat(start);
+        work.push(indent+current);
+        if(prod>0){work.push(indent+String(prod));work.push(indent+"-".repeat(String(current).length));}
+      }
+    }
+    quotient=quotient.replace(/^0+(?=\d)/,"");
+    let qn=Number(quotient);if((a<0)!==(b<0))qn=-qn;
+    const prefix=" ".repeat(String(y).length+3);
+    const output=[prefix+quotient,String(y)+" ) "+digits,...work];
+    if(rem!==0)output.push(prefix+"Остаток: "+rem);
+    $("divResult").textContent="Частное: "+qn+" | Остаток: "+rem+(rem?" | Точный ответ: "+(a/b):"");
+    $("divSteps").textContent=output.join("\n");$("divSteps").hidden=false;
+  }catch(e){$("divResult").textContent=e.message;$("divSteps").hidden=true;}
+});
+
+/* ===== Уравнения ax + b = c ===== */
+function nf(n){
+  if(!Number.isFinite(n)) throw Error("Слишком большие числа");
+  return String(Number(n.toFixed(6)));
+}
+function parseLinearSide(s){
+  if(s === "") throw Error("Пустая часть уравнения");
+  let a=0,b=0,i=0;
+  while(i < s.length){
+    let sign=1;
+    if(s[i]==="+"){ i++; }
+    else if(s[i]==="-"){ sign=-1; i++; }
+    else if(i!==0) throw Error("Некорректное уравнение");
+    let j=i;
+    while(j < s.length && /[0-9.]/.test(s[j])) j++;
+    const numStr=s.slice(i,j);
+    let hasX=false;
+    if(s[j]==="x"){ hasX=true; j++; }
+    if(!hasX && numStr==="") throw Error("Некорректное уравнение");
+    let val;
+    if(numStr==="") val=1;
+    else { val=Number(numStr); if(!Number.isFinite(val)) throw Error("Некорректное число"); }
+    if(hasX) a+=sign*val; else b+=sign*val;
+    i=j;
+  }
+  return {a:a, b:b};
+}
+$("eqBtn").addEventListener("click",()=>{
+  try{
+    let s=$("eqInput").value.trim();
+    if(!s){ $("eqResult").textContent="Введи уравнение."; $("eqSteps").hidden=true; return; }
+    s=s.replace(/\s+/g,"").replace(/,/g,".").replace(/X/g,"x").replace(/(\d)\*x/g,"$1x");
+    if(!/^[0-9.x+\-=]+$/.test(s)) throw Error("Пока умею только ax + b = c: числа, x, + и -");
+    const parts=s.split("=");
+    if(parts.length!==2) throw Error("Знак «=» должен быть один");
+    const L=parseLinearSide(parts[0]), R=parseLinearSide(parts[1]);
+    const A=L.a-R.a, C=R.b-L.b;
+    const lines=[];
+    if(A===0 && C===0){
+      $("eqResult").textContent="Ответ: x — любое число (равенство верно всегда)";
+      $("eqSteps").hidden=true; return;
+    }
+    if(A===0){
+      $("eqResult").textContent="Ответ: нет решений";
+      $("eqSteps").hidden=true; return;
+    }
+    const x=C/A;
+    lines.push(nf(A)+"x = "+nf(C));
+    lines.push("x = "+nf(C)+" ÷ "+nf(A));
+    lines.push("x = "+nf(x));
+    $("eqResult").textContent="Ответ: x = "+nf(x);
+    $("eqSteps").textContent=lines.join("\n");
+    $("eqSteps").hidden=false;
+  }catch(e){ $("eqResult").textContent=e.message; $("eqSteps").hidden=true; }
+});
+
+/* ===== Дроби ===== */
+function gcdPair(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=a%b; a=b; b=t; } return a; }
+function mixedStr(n,d){
+  if(d===1) return String(n);
+  if(Math.abs(n)%d===0) return String(n/d);
+  if(Math.abs(n)<d) return n+"/"+d;
+  const w=Math.trunc(n/d), r=Math.abs(n%d);
+  return w+" цел. "+r+"/"+d;
+}
+$("fracBtn").addEventListener("click",()=>{
+  try{
+    let s=$("fracInput").value.trim();
+    if(!s){ $("fracResult").textContent="Введи две дроби."; $("fracSteps").hidden=true; return; }
+    s=s.replace(/\s+/g,"").replace(/−/g,"-").replace(/:/g,"÷");
+    const m=s.match(/^(-?\d+)\/(\d+)([+\-*÷])(-?\d+)\/(\d+)$/);
+    if(!m) throw Error("Формат: дробь, знак (+ - × ÷), дробь. Например 1/2 + 3/4");
+    const n1=Number(m[1]), d1=Number(m[2]), op=m[3], n2=Number(m[4]), d2=Number(m[5]);
+    if(d1===0||d2===0) throw Error("Знаменатель не может быть 0");
+    let num, den, lines=[];
+    if(op==="+"){
+      num=n1*d2+n2*d1; den=d1*d2;
+      lines.push("Общий знаменатель: "+d1+" × "+d2+" = "+den);
+      lines.push("("+n1+"×"+d2+" + "+n2+"×"+d1+") / "+den+" = "+num+"/"+den);
+    } else if(op==="-"){
+      num=n1*d2-n2*d1; den=d1*d2;
+      lines.push("Общий знаменатель: "+d1+" × "+d2+" = "+den);
+      lines.push("("+n1+"×"+d2+" − "+n2+"×"+d1+") / "+den+" = "+num+"/"+den);
+    } else if(op==="*"){
+      num=n1*n2; den=d1*d2;
+      lines.push("Числители и знаменатели перемножаем:");
+      lines.push(n1+"×"+n2+" / "+d1+"×"+d2+" = "+num+"/"+den);
+    } else {
+      if(n2===0) throw Error("Деление на ноль: вторая дробь равна 0");
+      num=n1*d2; den=d1*n2;
+      lines.push("Деление — умножаем на перевёрнутую дробь:");
+      lines.push(n1+"/"+d1+" × "+d2+"/"+n2+" = "+num+"/"+den);
+    }
+    if(den<0){ num=-num; den=-den; }
+    const g=gcdPair(num,den);
+    if(g>1){ num/=g; den/=g; lines.push("Сокращаем на "+g+": "+num+"/"+den); }
+    if(den===1){ lines.push("Итог: "+num); $("fracResult").textContent="Ответ: "+num; }
+    else { lines.push("Итог: "+num+"/"+den); $("fracResult").textContent="Ответ: "+num+"/"+den+(Math.abs(num)>den?"  ("+mixedStr(num,den)+")":""); }
+    $("fracSteps").textContent=lines.join("\n");
+    $("fracSteps").hidden=false;
+  }catch(e){ $("fracResult").textContent=e.message; $("fracSteps").hidden=true; }
+});
+
+/* ===== НОД, НОК, разложение на множители ===== */
+function factorize(n){
+  const f=[]; let m=n;
+  for(let d=2; d*d<=m; d++){
+    let c=0;
+    while(m%d===0){ m/=d; c++; }
+    if(c>0) f.push([d,c]);
+  }
+  if(m>1) f.push([m,1]);
+  return f;
+}
+$("nodBtn").addEventListener("click",()=>{
+  try{
+    const a=getInteger("nodA"), b=getInteger("nodB");
+    if(a<=0||b<=0) throw Error("Введи два натуральных числа (больше 0)");
+    if(!Number.isSafeInteger(a*b)) throw Error("Числа слишком большие");
+    const g=gcdPair(a,b), l=a/g*b;
+    const fa=factorize(a), fb=factorize(b);
+    const html=f=>f.map(p=>p[0]+(p[1]>1?"<sup>"+p[1]+"</sup>":"")).join(" · ");
+    let out="НОД("+a+", "+b+") = "+g+"<br>НОК("+a+", "+b+") = "+l;
+    out+="<br>"+a+" = "+(fa.length?html(fa):String(a));
+    out+="<br>"+b+" = "+(fb.length?html(fb):String(b));
+    $("nodResult").innerHTML=out;
+  }catch(e){ $("nodResult").textContent=e.message; }
+});
+
+/* ===== Текстовые задачи ===== */
+function fmt2(n){ return String(Number(Number(n).toFixed(6))); }
+function taskFinish(r){
+  $("taskResult").textContent = r.answer;
+  $("taskSteps").textContent = r.lines.join("\n");
+  $("taskSteps").hidden = false;
+}
+/* Задача с задуманным числом (решаем уравнение обратными действиями) */
+function solveSecret(t){
+  const ops = [];
+  let m;
+  const reOps = /((?:прибавил|прибавила|добавил|добавила|приплюсовал|вычел|вычла|отнял|отняла|убавил|убавила|уменьшил|уменьшила|умножил|умножила|разделил|разделила|увеличил|увеличила)[а-яё]*(?:\s+[а-яё]+){0,3}?\s+(?:на|в|из)?\s*(\d+(?:\.\d+)?)(\s*раза?)?)/g;
+  while((m = reOps.exec(t))){
+    const verb = m[1], n = Number(m[2]), raz = m[3] !== undefined;
+    let op = null;
+    if(/прибавил|добавил|приплюсовал/.test(verb)) op = "+";
+    else if(/вычел|вычла|отнял|отняла|убавил/.test(verb)) op = "-";
+    else if(/умножил/.test(verb)) op = "*";
+    else if(/разделил/.test(verb)) op = "/";
+    else if(/увеличил/.test(verb)) op = raz ? "*" : "+";
+    else if(/уменьшил/.test(verb)) op = raz ? "/" : "-";
+    if(op) ops.push({i: m.index, op: op, n: n});
+  }
+  if(ops.length === 0) return null;
+  ops.sort((a,b)=>a.i-b.i);
+  let res = null;
+  const reRes = /(?:получилось|получил\w*|вышло|стало|равно|=)\s*(-?\d+(?:\.\d+)?)/g;
+  while((m = reRes.exec(t))) res = Number(m[1]);
+  if(res === null) return null;
+  for(const o of ops){
+    if((o.op === "/" || o.op === "*") && o.n === 0) throw Error("В задаче есть деление или умножение на 0 — проверь условие");
+  }
+  const fw = ops.map(o=>{
+    if(o.op === "+") return " + " + fmt2(o.n);
+    if(o.op === "-") return " − " + fmt2(o.n);
+    if(o.op === "*") return " × " + fmt2(o.n);
+    return " ÷ " + fmt2(o.n);
+  }).join("");
+  const lines = ["Записываем уравнение: x" + fw + " = " + fmt2(res), "Идём с конца, делая обратные действия:"];
+  let cur = res;
+  for(let k = ops.length - 1; k >= 0; k--){
+    const o = ops[k];
+    if(o.op === "+"){ lines.push("вычитаем " + fmt2(o.n) + " (обратное прибавлению): " + fmt2(cur) + " − " + fmt2(o.n) + " = " + fmt2(cur - o.n)); cur -= o.n; }
+    else if(o.op === "-"){ lines.push("прибавляем " + fmt2(o.n) + " (обратное вычитанию): " + fmt2(cur) + " + " + fmt2(o.n) + " = " + fmt2(cur + o.n)); cur += o.n; }
+    else if(o.op === "*"){ lines.push("делим на " + fmt2(o.n) + " (обратное умножению): " + fmt2(cur) + " ÷ " + fmt2(o.n) + " = " + fmt2(cur / o.n)); cur /= o.n; }
+    else { lines.push("умножаем на " + fmt2(o.n) + " (обратное делению): " + fmt2(cur) + " × " + fmt2(o.n) + " = " + fmt2(cur * o.n)); cur *= o.n; }
+  }
+  lines.push("x = " + fmt2(cur));
+  return {answer: "Ответ: x = " + fmt2(cur), lines: lines};
+}
+/* Пропорция: «в 3 коробках 12 карандашей, сколько в 5 таких же» */
+function solveProp(t){
+  if(/в\s+\d+(?:\.\d+)?\s+раз/.test(t)) return null;
+  if(!/сколько/.test(t)) return null;
+  const re = /в\s+(\d+(?:\.\d+)?)/g;
+  const occ = []; let m;
+  while((m = re.exec(t))) occ.push({i: m.index, len: m[0].length, n: Number(m[1])});
+  if(occ.length < 2) return null;
+  const M = occ[0].n, N = occ[1].n;
+  const between = t.slice(occ[0].i + occ[0].len, occ[1].i);
+  const km = between.match(/\d+(?:\.\d+)?/);
+  if(!km) return null;
+  const K = Number(km[0]);
+  if(M === 0) throw Error("В условии есть 0 коробок/частей — проверь задачу");
+  const per = K / M, total = per * N;
+  const lines = [
+    "1) " + fmt2(K) + " ÷ " + fmt2(M) + " = " + fmt2(per) + "  (в одном — считаю, что везде поровну)",
+    "2) " + fmt2(per) + " × " + fmt2(N) + " = " + fmt2(total) + "  (в " + fmt2(N) + ")"
+  ];
+  return {answer: "Ответ: " + fmt2(total), lines: lines};
+}
+/* Разложили/разделили поровну */
+function solveSplit(t){
+  if(!/(разложил|разделил|расфасовал|расселил|раздал|поделил|расклеил|расставил)/.test(t)) return null;
+  if(!/(поровну|кажд|одинаков)/.test(t)) return null;
+  let K = null, M = null;
+  let m = t.match(/(\d+(?:\.\d+)?)\s*[^.]*?(?:разложил\w*|разделил\w*|расфасовал\w*|расселил\w*|раздал\w*|поделил\w*|расклеил\w*|расставил\w*)[^.]*?(?:на|в)\s+(\d+(?:\.\d+)?)/);
+  if(m){ K = Number(m[1]); M = Number(m[2]); }
+  else {
+    m = t.match(/(?:^|[^а-яё])(?:в|на)\s+(\d+(?:\.\d+)?)\s+[а-яё]+\s+[^.]*?(?:разложил\w*|разделил\w*|расфасовал\w*|расселил\w*|раздал\w*|поделил\w*|расклеил\w*|расставил\w*)[^.]*?(\d+(?:\.\d+)?)/);
+    if(m){ M = Number(m[1]); K = Number(m[2]); }
+  }
+  if(K === null || M === null) return null;
+  if(M === 0) throw Error("Делить на ноль нельзя — проверь условие");
+  const per = K / M;
+  const lines = ["1) " + fmt2(K) + " ÷ " + fmt2(M) + " = " + fmt2(per) + "  (поровну в каждом)"];
+  return {answer: "Ответ: " + fmt2(per), lines: lines};
+}
+/* «N штук по P рублей — сколько всего» */
+function solveEach(t){
+  if(!/(всего|заплатил|стоимость)/.test(t)) return null;
+  const pm = t.match(/по\s+(\d+(?:\.\d+)?)/);
+  if(!pm) return null;
+  const P = Number(pm[1]);
+  let N = null;
+  const before = t.slice(0, pm.index).match(/\d+(?:\.\d+)?/g);
+  if(before && before.length) N = Number(before[before.length - 1]);
+  else {
+    const after = t.slice(pm.index + pm[0].length).match(/\d+(?:\.\d+)?/);
+    if(after) N = Number(after[0]);
+  }
+  if(N === null) return null;
+  const total = N * P;
+  const lines = ["1) " + fmt2(N) + " × " + fmt2(P) + " = " + fmt2(total) + "  (" + fmt2(N) + " по " + fmt2(P) + ")"];
+  return {answer: "Ответ: " + fmt2(total), lines: lines};
+}
+/* Скорость: «60 км/ч … за 3 ч» или «180 км за 3 ч, какова скорость» */
+function solveSpeed(t){
+  let m = t.match(/(\d+(?:\.\d+)?)\s*км\/ч[\s\S]*?(\d+(?:\.\d+)?)\s*(?:ч(?![а-яё])|час(?:а|ов)?)/);
+  if(m && /(расстояни|путь|проедет|пройдёт|пройдет|пролетит|проплывёт|проплывет)/.test(t)){
+    const V = Number(m[1]), T = Number(m[2]), S = V * T;
+    return {answer: "Ответ: " + fmt2(S) + " км", lines: ["1) " + fmt2(V) + " × " + fmt2(T) + " = " + fmt2(S) + "  (км за " + fmt2(T) + " ч)"]};
+  }
+  m = t.match(/(\d+(?:\.\d+)?)\s*(?:км)?\s+за\s+(\d+(?:\.\d+)?)\s*(?:ч(?![а-яё])|час(?:а|ов)?)/);
+  if(m && /скорост/.test(t)){
+    const S = Number(m[1]), T = Number(m[2]);
+    if(T === 0) throw Error("Время не может быть 0");
+    const V = S / T;
+    return {answer: "Ответ: " + fmt2(V) + " км/ч", lines: ["1) " + fmt2(S) + " ÷ " + fmt2(T) + " = " + fmt2(V) + "  (км за 1 ч)"]};
+  }
+  return null;
+}
+/* Цепочка «на/в N больше-меньше» */
+function solveMoreLess(t){
+  const re = /(?:^|[^а-яё])(на|в)\s+(\d+(?:\.\d+)?)\s+(раза?\s+)?(больше|меньше)/g;
+  const ops = []; let m;
+  while((m = re.exec(t))) ops.push({mul: m[1] === "в", n: Number(m[2]), up: m[4] === "больше"});
+  if(ops.length === 0) return null;
+  if(/(всего|вместе|на двух|на обеих|обеих)/.test(t) && !(t.match(/по\s+\d/) )) {
+    return {refuse: "Такие задачи («сколько всего на двух…») я пока не решаю. Но умею задачи «в 3 коробках 12…», «по 7 рублей…», «на 6 больше» без вопроса про «всего на двух»."};
+  }
+  const bm = t.match(/\d+(?:\.\d+)?/);
+  if(!bm) return null;
+  let cur = Number(bm[0]);
+  const lines = [];
+  let step = 1;
+  for(const o of ops){
+    if(o.mul){
+      if(o.n === 0) throw Error("В задаче «в 0 раз» — проверь условие");
+      const was = cur;
+      cur = o.up ? cur * o.n : cur / o.n;
+      lines.push(step + ") " + fmt2(was) + (o.up ? " × " : " ÷ ") + fmt2(o.n) + " = " + fmt2(cur) + "  (в " + fmt2(o.n) + " раз" + (o.up ? " больше" : " меньше") + ")");
+    } else {
+      const was = cur;
+      cur = o.up ? cur + o.n : cur - o.n;
+      lines.push(step + ") " + fmt2(was) + (o.up ? " + " : " − ") + fmt2(o.n) + " = " + fmt2(cur) + "  (на " + fmt2(o.n) + (o.up ? " больше" : " меньше") + ")");
+    }
+    step++;
+  }
+  return {answer: "Ответ: " + fmt2(cur), lines: lines};
+}
+const TASK_HELP = "Не понял задачу 🤔 Вот что я умею решать — попробуй похожие слова:\n" +
+  "• «В 3 коробках 12 карандашей. Сколько карандашей в 5 таких же коробках?»\n" +
+  "• «16 яблок разложили поровну в 4 корзины. Сколько яблок в каждой?»\n" +
+  "• «Купили 5 ручек по 7 рублей. Сколько всего заплатили?»\n" +
+  "• «Машина едет 60 км/ч. Какое расстояние она проедет за 3 ч?»\n" +
+  "• «У Маши 24 конфеты, у Оли на 6 меньше. Сколько у Оли?»\n" +
+  "• «Петя задумал число, умножил его на 3, прибавил 5 и получил 20. Какое число?»";
+$("taskBtn").addEventListener("click",()=>{
+  try{
+    const raw = $("taskInput").value.trim();
+    if(!raw){ $("taskResult").textContent = "Напиши задачу."; $("taskSteps").hidden = true; return; }
+    const t = raw.toLowerCase().replace(/ё/g,"е").replace(/,/g,".").replace(/\s+/g," ");
+    let r = solveSecret(t)
+      || solveProp(t)
+      || solveSplit(t)
+      || solveEach(t)
+      || solveSpeed(t)
+      || solveMoreLess(t);
+    if(!r){ $("taskResult").textContent = TASK_HELP; $("taskSteps").hidden = true; return; }
+    if(r.refuse){ $("taskResult").textContent = r.refuse; $("taskSteps").hidden = true; return; }
+    taskFinish(r);
+  }catch(e){ $("taskResult").textContent = e.message; $("taskSteps").hidden = true; }
+});
+$("taskInput").addEventListener("keydown",e=>{ if(e.key === "Enter" && e.ctrlKey) $("taskBtn").click(); });
+
+/* ===== Конвертер величин ===== */
+const UNITS = [
+  {n:"км", f:1000, cat:"длина"}, {n:"м", f:1, cat:"длина"}, {n:"дм", f:0.1, cat:"длина"},
+  {n:"см", f:0.01, cat:"длина"}, {n:"мм", f:0.001, cat:"длина"},
+  {n:"т", f:1000, cat:"масса"}, {n:"ц", f:100, cat:"масса"}, {n:"кг", f:1, cat:"масса"}, {n:"г", f:0.001, cat:"масса"},
+  {n:"ч", f:3600, cat:"время"}, {n:"мин", f:60, cat:"время"}, {n:"с", f:1, cat:"время"}
+];
+(function fillUnits(){
+  const from = $("convFrom"), to = $("convTo");
+  UNITS.forEach((u,idx)=>{
+    const o1 = document.createElement("option");
+    o1.value = String(idx); o1.textContent = u.n + " (" + u.cat + ")";
+    from.appendChild(o1);
+    const o2 = document.createElement("option");
+    o2.value = String(idx); o2.textContent = u.n + " (" + u.cat + ")";
+    to.appendChild(o2);
+  });
+  from.value = "1";  /* м */
+  to.value = "3";    /* см */
+})();
+$("convBtn").addEventListener("click",()=>{
+  try{
+    const raw = $("convVal").value.trim().replace(/,/g,".");
+    if(raw === "" || !Number.isFinite(Number(raw))){ $("convResult").textContent = "Введи число."; return; }
+    const v = Number(raw);
+    const fu = UNITS[Number($("convFrom").value)], tu = UNITS[Number($("convTo").value)];
+    if(fu.cat !== tu.cat){ $("convResult").textContent = "Так нельзя: «" + fu.n + "» — это " + fu.cat + ", а «" + tu.n + "» — " + tu.cat + ". Выбери единицы одной группы."; return; }
+    const res = v * fu.f / tu.f;
+    const ratio = fu.f / tu.f;
+    let expl;
+    if(ratio === 1) expl = "Это одинаковые единицы.";
+    else if(ratio > 1) expl = "1 " + fu.n + " = " + fmt2(ratio) + " " + tu.n + ", значит " + fmt2(v) + " " + fu.n + " = " + fmt2(v) + " × " + fmt2(ratio) + " = " + fmt2(res) + " " + tu.n;
+    else expl = "1 " + tu.n + " = " + fmt2(1/ratio) + " " + fu.n + ", значит " + fmt2(v) + " " + fu.n + " = " + fmt2(v) + " ÷ " + fmt2(1/ratio) + " = " + fmt2(res) + " " + tu.n;
+    $("convResult").textContent = fmt2(v) + " " + fu.n + " = " + fmt2(res) + " " + tu.n + "\n" + expl;
+  }catch(e){ $("convResult").textContent = e.message; }
+});
+
+/* ===== Сейф с PIN ===== */
+function pinHash(p){
+  let h=5381;
+  for(let i=0;i<p.length;i++){ h=((h*33)^p.charCodeAt(i))>>>0; }
+  return "v1-"+h.toString(36)+"-"+p.length;
+}
+function openSafe(){
+  const saved=store.get("safePin");
+  const setup=!saved;
+  $("pinOk").textContent = setup ? "Создать PIN" : "Войти";
+  $("pinConfirmWrap").hidden = !setup;
+  $("pinHint").textContent = setup
+    ? "Придумай PIN (4–6 цифр). Он хранится только на этом устройстве."
+    : "Введи свой PIN.";
+  $("pinInput").value=""; $("pinInput2").value=""; $("pinErr").textContent="";
+  $("pinBox").hidden=false; $("safeContent").hidden=true;
+  $("safe").classList.add("on");
+  setTimeout(()=>$("pinInput").focus(),60);
+}
+function unlockSafe(){
+  $("pinBox").hidden=true; $("safeContent").hidden=false;
+  $("notes").focus();
+}
+$("pinOk").addEventListener("click",()=>{
+  const v1=$("pinInput").value, saved=store.get("safePin");
+  if(!saved){
+    const v2=$("pinInput2").value;
+    if(!/^\d{4,6}$/.test(v1)){ $("pinErr").textContent="PIN: от 4 до 6 цифр."; return; }
+    if(v1!==v2){ $("pinErr").textContent="PIN-коды не совпадают."; return; }
+    store.set("safePin",pinHash(v1));
+    unlockSafe();
+  } else {
+    if(pinHash(v1)===saved) unlockSafe();
+    else { $("pinErr").textContent="Неверный PIN."; $("pinInput").value=""; }
+  }
+});
+$("pinForgot").addEventListener("click",()=>{
+  if(!store.get("safePin")){ $("pinErr").textContent="PIN ещё не создан — просто придумай его."; return; }
+  if(confirm("Сбросить PIN? ВНИМАНИЕ: заметки из сейфа будут удалены.")){
+    store.del("safePin");
+    store.del("mathNotes");
+    $("notes").value="";
+    openSafe();
+  }
+});
+$("closeSafe").addEventListener("click",()=>{
+  $("safe").classList.remove("on");
+  $("pinInput").value=""; $("pinInput2").value="";
+});
+$("lockSafe").addEventListener("click",()=>{ openSafe(); });
+$("notes").value=store.get("mathNotes")||"";
+$("notes").addEventListener("input",()=>store.set("mathNotes",$("notes").value));
+</script>
+  </body>
+</html>
